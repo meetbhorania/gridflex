@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { Clock, TrendingDown, MapPin, FileText } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -49,7 +49,34 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-foreground">Real-Time Optimization View</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-foreground">Real-Time Optimization View</h2>
+        <button className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all">
+          <FileText className="h-4 w-4" />
+          View Full Audit Log
+        </button>
+      </div>
+
+      {/* Grid Forecast */}
+      <Card className="p-6 bg-gradient-to-br from-green-500/5 to-emerald-500/5 border-green-500/20">
+        <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+          <TrendingDown className="h-5 w-5 text-green-500" />
+          Grid Forecast (Next 6 Hours)
+        </h3>
+        <div className="flex items-center gap-4">
+          <div className="flex-1">
+            <p className="text-sm text-muted-foreground mb-2">Carbon intensity expected to drop <span className="font-bold text-green-600">18%</span> in next 3 hours</p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="px-2 py-1 bg-green-500/20 text-green-700 dark:text-green-300 rounded">Optimal: 14:00-17:00</span>
+              <span>Target: 95g CO2/kWh</span>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-3xl font-bold text-green-600">↓ 18%</p>
+            <p className="text-xs text-muted-foreground">Next 3h forecast</p>
+          </div>
+        </div>
+      </Card>
 
       {/* Timeline */}
       <Card className="p-6">
@@ -120,32 +147,52 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
           </div>
           
           <div className="space-y-3 max-h-96 overflow-y-auto">
-            {optimizationData.decisions.map((decision: any, index: number) => (
-              <div
-                key={decision.id}
-                className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-all duration-300 animate-fade-in"
-              >
-                <div className="flex-shrink-0 mt-1 text-2xl">{decision.icon}</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge
-                      variant="outline"
-                      className={`${getAgentColor(decision.agent)} border-0 text-xs`}
-                    >
-                      {decision.agent}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{decision.timestamp}</span>
+            {optimizationData.decisions.map((decision: any, index: number) => {
+              const isRegionalShift = decision.decision.toLowerCase().includes('shift') && 
+                                     (decision.decision.toLowerCase().includes('region') || 
+                                      decision.decision.toLowerCase().includes('glasgow') ||
+                                      decision.decision.toLowerCase().includes('london'));
+              
+              return (
+                <div
+                  key={decision.id}
+                  className={`flex items-start gap-3 p-3 rounded-lg hover:bg-muted transition-all duration-300 animate-fade-in ${
+                    isRegionalShift ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-muted/50'
+                  }`}
+                >
+                  <div className="flex-shrink-0 mt-1 text-2xl">
+                    {isRegionalShift ? <MapPin className="h-6 w-6 text-emerald-600" /> : decision.icon}
                   </div>
-                  <p className="text-sm font-medium">{decision.decision}</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge className={decision.outcome === 'Success' ? 'bg-success text-white border-0 text-xs' : 'bg-gray-500 text-white border-0 text-xs'}>
-                      {decision.outcome}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{decision.impact}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge
+                        variant="outline"
+                        className={`${getAgentColor(decision.agent)} border-0 text-xs`}
+                      >
+                        {decision.agent}
+                      </Badge>
+                      {isRegionalShift && (
+                        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded">
+                          🌍 Regional Shift
+                        </span>
+                      )}
+                      <span className="text-xs text-muted-foreground">{decision.timestamp}</span>
+                    </div>
+                    <p className="text-sm font-medium">
+                      {isRegionalShift && !decision.decision.includes('Glasgow') && !decision.decision.includes('London') 
+                        ? decision.decision.replace('region', 'Glasgow (renewable-rich)')
+                        : decision.decision}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <Badge className={decision.outcome === 'Success' ? 'bg-success text-white border-0 text-xs' : 'bg-gray-500 text-white border-0 text-xs'}>
+                        {decision.outcome}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">{decision.impact}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
 

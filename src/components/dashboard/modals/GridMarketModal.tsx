@@ -40,10 +40,22 @@ export const GridMarketModal = ({ open, onOpenChange }: GridMarketModalProps) =>
               Current Grid Conditions
             </h3>
             <div className="grid grid-cols-3 gap-4">
-              <div className="p-4 bg-success/10 border border-success/20 rounded-lg">
-                <p className="text-sm text-muted-foreground mb-1">Carbon Intensity</p>
-                <p className="text-2xl font-bold text-success">95g CO2/kWh</p>
-                <p className="text-xs text-success mt-1">↓ 12% vs yesterday</p>
+              <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm text-muted-foreground">Carbon Intensity</p>
+                  <span className="text-xs font-medium text-red-600 bg-red-500/20 px-2 py-0.5 rounded">Above Cap</span>
+                </div>
+                <div className="flex items-baseline gap-2 mb-2">
+                  <p className="text-2xl font-bold text-red-600">171</p>
+                  <p className="text-sm text-muted-foreground">/ 150 gCO2/kWh</p>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="h-full bg-red-500 transition-all" 
+                    style={{ width: `${Math.min((171 / 150) * 100, 100)}%` }}
+                  ></div>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">Cap: 150g CO2/kWh</p>
               </div>
               <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Current Price</p>

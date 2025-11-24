@@ -97,6 +97,25 @@ export const Sidebar = ({ isDemo, connectionState = "disconnected" }: SidebarPro
         </div>
       </div>
 
+      {/* Beckn Integration */}
+      <div className="mb-8 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+        <p className="text-sm text-muted-foreground mb-3">Beckn Integration</p>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">✓ Active</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium">8 energy windows</span> discovered
+          </p>
+          <div className="mt-2 pt-2 border-t border-emerald-500/20">
+            <p className="text-xs text-muted-foreground">Optimal Window:</p>
+            <p className="text-sm font-semibold text-foreground">Glasgow Afternoon</p>
+            <p className="text-xs text-emerald-600">95g CO2/kWh | £0.06/kWh</p>
+          </div>
+        </div>
+      </div>
+
       {/* Spacer */}
       <div className="flex-1"></div>
 
