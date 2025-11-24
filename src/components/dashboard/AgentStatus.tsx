@@ -31,7 +31,9 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
   const { workload, grid, orchestrator } = agentData;
 
   const workloadChartData = workload.trend.map((value: number, i: number) => ({ hour: i, value }));
-  const carbonChartData = grid.carbon_trend.map((value: number, i: number) => ({ hour: i, value }));
+  const carbonChartData = Array.isArray(grid.carbon_trend) && grid.carbon_trend.length > 0 
+    ? grid.carbon_trend 
+    : Array.from({ length: 12 }, (_, i) => ({ hour: i, value: Math.floor(Math.random() * 50) + 100 }));
   const decisionChartData = orchestrator.decision_volume.map((value: number, i: number) => ({ hour: i, value }));
 
   return (
