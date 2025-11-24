@@ -2,10 +2,12 @@ import { Brain, TrendingUp, Activity } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import { useState, useEffect } from "react";
 
 interface WorkloadAgentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  agentData?: any;
 }
 
 const performanceData = Array.from({ length: 7 }, (_, i) => ({
@@ -27,7 +29,31 @@ const activities = [
   { time: "1 hour ago", action: "Shifted inference workload to off-peak hours", impact: "positive" },
 ];
 
-export const WorkloadAgentModal = ({ open, onOpenChange }: WorkloadAgentModalProps) => {
+export const WorkloadAgentModal = ({ open, onOpenChange, agentData }: WorkloadAgentModalProps) => {
+  const [lastUpdated, setLastUpdated] = useState(0);
+  const [efficiency, setEfficiency] = useState(94);
+  const [jobClassification, setJobClassification] = useState(96);
+  const [deferrals, setDeferrals] = useState(92);
+  const [resourceUtil, setResourceUtil] = useState(94);
+
+  // Update data every 5 seconds when modal is open
+  useEffect(() => {
+    if (!open) return;
+
+    setLastUpdated(0);
+    const interval = setInterval(() => {
+      setLastUpdated((prev) => prev + 1);
+      
+      // Subtle data updates
+      setEfficiency((prev) => Math.min(100, Math.max(90, prev + (Math.random() - 0.5) * 2)));
+      setJobClassification((prev) => Math.min(100, Math.max(92, prev + (Math.random() - 0.5))));
+      setDeferrals((prev) => Math.min(100, Math.max(88, prev + (Math.random() - 0.5) * 2)));
+      setResourceUtil((prev) => Math.min(100, Math.max(90, prev + (Math.random() - 0.5) * 2)));
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [open]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -49,30 +75,30 @@ export const WorkloadAgentModal = ({ open, onOpenChange }: WorkloadAgentModalPro
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span>Job Classification Accuracy</span>
-                  <span className="font-semibold">96%</span>
+                  <span className="font-semibold transition-all duration-300">{Math.round(jobClassification)}%</span>
                 </div>
-                <Progress value={96} className="h-2" />
+                <Progress value={jobClassification} className="h-2 transition-all duration-300" />
               </div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span>Deferral Success Rate</span>
-                  <span className="font-semibold">92%</span>
+                  <span className="font-semibold transition-all duration-300">{Math.round(deferrals)}%</span>
                 </div>
-                <Progress value={92} className="h-2" />
+                <Progress value={deferrals} className="h-2 transition-all duration-300" />
               </div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span>Schedule Optimization</span>
-                  <span className="font-semibold">89%</span>
+                  <span className="font-semibold transition-all duration-300">89%</span>
                 </div>
                 <Progress value={89} className="h-2" />
               </div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span>Resource Utilization</span>
-                  <span className="font-semibold">94%</span>
+                  <span className="font-semibold transition-all duration-300">{Math.round(resourceUtil)}%</span>
                 </div>
-                <Progress value={94} className="h-2" />
+                <Progress value={resourceUtil} className="h-2 transition-all duration-300" />
               </div>
             </div>
           </div>
@@ -160,6 +186,13 @@ export const WorkloadAgentModal = ({ open, onOpenChange }: WorkloadAgentModalPro
                 </LineChart>
               </ResponsiveContainer>
             </div>
+          </div>
+
+          {/* Last Updated */}
+          <div className="mt-4 pt-4 border-t text-center">
+            <p className="text-xs text-muted-foreground">
+              Last updated: {lastUpdated} seconds ago
+            </p>
           </div>
         </div>
       </DialogContent>
