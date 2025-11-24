@@ -18,6 +18,9 @@ interface ImpactProps {
 }
 
 export const Impact = ({ impactData, chartData }: ImpactProps) => {
+  // Debug logging to verify data
+  console.log('Impact data:', impactData);
+  console.log('Charts data:', chartData);
 
   return (
     <div className="space-y-6">
@@ -30,7 +33,9 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
             <TrendingUp className="h-5 w-5 text-blue-500" />
             <h3 className="text-sm font-medium text-muted-foreground">Cost Saved</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">£{impactData.cost_saved.toLocaleString()}</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">
+            £{(impactData.cost_saved || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">Since deployment</p>
         </Card>
 
@@ -39,8 +44,12 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
             <Leaf className="h-5 w-5 text-green-500" />
             <h3 className="text-sm font-medium text-muted-foreground">Carbon Reduced</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">{impactData.carbon_reduced.toFixed(2)} Tonnes CO2</p>
-          <p className="text-xs text-muted-foreground mt-1">Equal to {impactData.trees_equivalent.toLocaleString()} trees planted</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">
+            {(impactData.carbon_reduced || 0).toFixed(2)} Tonnes CO2
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Equal to {(impactData.trees_equivalent || 0).toLocaleString()} trees planted
+          </p>
         </Card>
 
         <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20 hover:shadow-lg transition-all duration-500 animate-scale-in">
@@ -48,7 +57,9 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
             <CheckCircle2 className="h-5 w-5 text-purple-500" />
             <h3 className="text-sm font-medium text-muted-foreground">System Uptime</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">{impactData.uptime.toFixed(1)}%</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">
+            {(impactData.uptime || 0).toFixed(1)}%
+          </p>
           <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
         </Card>
       </div>
@@ -60,7 +71,9 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
             <PoundSterling className="h-4 w-4 text-amber-500" />
             <span className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">P415</span>
           </div>
-          <p className="text-2xl font-bold text-foreground">£{Math.round(impactData.cost_saved * 0.15).toLocaleString()}</p>
+          <p className="text-2xl font-bold text-foreground">
+            £{Math.round((impactData.cost_saved || 0) * 0.15).toLocaleString()}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">Flexibility Revenue</p>
         </Card>
 
@@ -103,7 +116,7 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Cost Savings Trend (7 Days)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={chartData.costTrend}>
+            <AreaChart data={chartData.costTrend || []}>
               <defs>
                 <linearGradient id="costGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
