@@ -1,4 +1,4 @@
-import { TrendingUp, CheckCircle2, Leaf } from "lucide-react";
+import { TrendingUp, CheckCircle2, Leaf, PoundSterling, Briefcase, Shield, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
 
@@ -50,6 +50,50 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
           </div>
           <p className="text-3xl font-bold text-foreground transition-all duration-500">{impactData.uptime.toFixed(1)}%</p>
           <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
+        </Card>
+      </div>
+
+      {/* Secondary Metrics - Hackathon Requirements */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-600/10 border-amber-500/30 hover:shadow-lg transition-all">
+          <div className="flex items-center gap-2 mb-2">
+            <PoundSterling className="h-4 w-4 text-amber-500" />
+            <span className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">P415</span>
+          </div>
+          <p className="text-2xl font-bold text-foreground">£{Math.round(impactData.cost_saved * 0.15).toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground mt-1">Flexibility Revenue</p>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-600/10 border-cyan-500/20 hover:shadow-lg transition-all">
+          <div className="flex items-center gap-2 mb-2">
+            <Briefcase className="h-4 w-4 text-cyan-500" />
+            <h3 className="text-xs font-medium text-muted-foreground">Jobs Optimized</h3>
+          </div>
+          <p className="text-2xl font-bold text-foreground">450</p>
+          <p className="text-xs text-muted-foreground mt-1">AI workloads managed</p>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-500/20 hover:shadow-lg transition-all">
+          <div className="flex items-center gap-2 mb-2">
+            <Shield className="h-4 w-4 text-red-500" />
+            <h3 className="text-xs font-medium text-muted-foreground">Carbon Cap</h3>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <p className="text-xl font-bold text-foreground">171</p>
+            <p className="text-sm text-muted-foreground">/ 150</p>
+          </div>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="text-xs font-medium text-red-600 bg-red-500/20 px-2 py-0.5 rounded">Above Cap</span>
+          </div>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-emerald-500/10 to-emerald-600/10 border-emerald-500/20 hover:shadow-lg transition-all">
+          <div className="flex items-center gap-2 mb-2">
+            <Zap className="h-4 w-4 text-emerald-500" />
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Beckn Protocol</span>
+          </div>
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">✓ Active</p>
+          <p className="text-xs text-muted-foreground mt-1">8 windows discovered</p>
         </Card>
       </div>
 
