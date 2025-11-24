@@ -129,8 +129,8 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
       {/* Timeline */}
       <Card className="p-6 rounded-xl shadow-sm">
         <h3 className="text-lg font-semibold mb-4">24-Hour Workload Timeline</h3>
-        <div className="relative overflow-x-auto scrollbar-thin scrollbar-thumb-muted">
-          <div className="min-w-[800px] bg-secondary rounded-lg p-4">
+        <div className="relative overflow-hidden">
+          <div className="w-full bg-secondary rounded-lg p-4">
             {/* Hour markers - Every 3 hours */}
             <div className="flex justify-between text-sm font-semibold text-muted-foreground mb-3 px-1">
               {[0, 3, 6, 9, 12, 15, 18, 21, 24].map((hour) => (
@@ -144,7 +144,12 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
             <div className="relative h-44 bg-card rounded-lg border border-border">
               {/* Workload blocks */}
               {optimizationData.timeline.map((block: any) => {
-                const blockWidth = (block.duration / 24) * 100;
+                const blockEnd = block.start + block.duration;
+                const blockOverflows = blockEnd > 24;
+                
+                // If block overflows past 24:00, truncate it
+                const effectiveDuration = blockOverflows ? 24 - block.start : block.duration;
+                const blockWidth = (effectiveDuration / 24) * 100;
                 const showLabel = blockWidth > 8; // Only show label if block is wide enough
                 
                 return (
@@ -161,9 +166,9 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
                       left: `${(block.start / 24) * 100}%`,
                       width: `${blockWidth}%`,
                     }}
-                    title={`${block.label} (${block.start}:00 - ${block.start + block.duration}:00) | ${block.energy_kwh} kWh${block.deferred ? ' - DEFERRED' : ''}`}
+                    title={`${block.label} (${block.start}:00 - ${blockEnd}:00) | ${block.energy_kwh} kWh${block.deferred ? ' - DEFERRED' : ''}${blockOverflows ? ' (continues next day)' : ''}`}
                   >
-                    {showLabel && <span className="truncate">{block.label}</span>}
+                    {showLabel && <span className="truncate">{block.label}{blockOverflows ? '...' : ''}</span>}
                   </div>
                 );
               })}
