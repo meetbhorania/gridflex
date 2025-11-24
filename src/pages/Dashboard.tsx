@@ -26,16 +26,21 @@ const Dashboard = () => {
   // Fetch data from backend
   const fetchData = async (isInitial = false) => {
     try {
+      console.log('Fetching data from backend...');
       const response = await generateDemo();
+      console.log('Response received:', response);
       
       if (response.success && response.data) {
+        console.log('Setting backend data:', response.data);
         setBackendData(response.data);
         setLastUpdated(0);
         
         if (isInitial) {
           setIsLoadingInitial(false);
+          toast.success("Dashboard connected to backend", { duration: 2000 });
         }
       } else {
+        console.error('Invalid response format:', response);
         throw new Error(response.message || "Failed to fetch data");
       }
     } catch (error) {
@@ -43,14 +48,12 @@ const Dashboard = () => {
       
       if (isInitial) {
         setIsLoadingInitial(false);
-        toast.error("⚠️ Connection lost - Please try again", {
+        toast.error("⚠️ Backend connection failed - Please check console", {
           duration: 5000,
         });
       } else if (!backendData) {
         // Only show error if we have no cached data
-        toast.error("⚠️ Connection lost - Using cached data", {
-          duration: 3000,
-        });
+        console.warn('No cached data available');
       }
     }
   };
@@ -83,10 +86,13 @@ const Dashboard = () => {
     const loadingToast = toast.loading("Running demo...");
 
     try {
+      console.log('Running demo...');
       const response = await generateDemo();
+      console.log('Demo response:', response);
       
       if (response.success && response.data) {
         // Update data immediately
+        console.log('Demo data received:', response.data);
         setBackendData(response.data);
         setLastUpdated(0);
         
@@ -105,33 +111,38 @@ const Dashboard = () => {
           setActiveTab("impact");
           
           // Flash hero metrics
-          const impactData = mapBackendToImpactData(response.data);
-          
-          // Show final success toast
-          setTimeout(() => {
-            toast.success(
-              `✓ Saved £${impactData.cost_saved.toLocaleString()}, reduced ${impactData.carbon_reduced} tonnes CO2`,
-              { duration: 5000 }
-            );
-          }, 500);
+          if (response.data.impact) {
+            const impactData = mapBackendToImpactData(response.data);
+            
+            // Show final success toast
+            setTimeout(() => {
+              toast.success(
+                `✓ Saved £${impactData.cost_saved.toLocaleString()}, reduced ${impactData.carbon_reduced} tonnes CO2`,
+                { duration: 5000 }
+              );
+            }, 500);
+          }
         }, 2000);
         
         setIsLoadingDemo(false);
       } else {
+        console.error('Invalid demo response:', response);
         throw new Error(response.message || "Failed to generate demo");
       }
     } catch (error) {
       console.error("Demo generation failed:", error);
-      toast.error("⚠️ Backend connection failed - Please retry", { id: loadingToast });
+      toast.error("⚠️ Backend connection failed - Check console for details", { id: loadingToast });
       setIsLoadingDemo(false);
     }
   };
 
-  // Map backend data for components
-  const agentData = backendData ? mapBackendToAgentData(backendData) : null;
-  const impactData = backendData ? mapBackendToImpactData(backendData) : null;
-  const optimizationData = backendData ? mapBackendToOptimizationData(backendData) : null;
-  const chartData = backendData ? mapBackendToCharts(backendData) : null;
+  // Map backend data for components with safe checks
+  const agentData = backendData && backendData.agents ? mapBackendToAgentData(backendData) : null;
+  const impactData = backendData && backendData.impact ? mapBackendToImpactData(backendData) : null;
+  const optimizationData = backendData && backendData.optimization ? mapBackendToOptimizationData(backendData) : null;
+  const chartData = backendData && backendData.charts ? mapBackendToCharts(backendData) : null;
+  
+  console.log('Mapped data:', { agentData, impactData, optimizationData, chartData });
 
   if (isLoadingInitial) {
     return (
@@ -191,23 +202,55 @@ const Dashboard = () => {
           {/* Main Dashboard Content */}
           <main className="container mx-auto p-6 flex-1">
             <TabsContent value="agents" className="mt-0">
-              {agentData && (
+              {agentData ? (
                 <AgentStatus
                   agentData={agentData}
                   highlightState={highlightState}
                 />
+              ) : (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-foreground">Agent Status</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="h-[400px] bg-card rounded-lg border animate-pulse">
+                        <div className="p-6 space-y-4">
+                          <div className="h-6 bg-muted rounded w-3/4"></div>
+                          <div className="h-4 bg-muted rounded w-1/2"></div>
+                          <div className="h-32 bg-muted rounded mt-8"></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-center text-muted-foreground">Loading agent data...</p>
+                </div>
               )}
             </TabsContent>
 
             <TabsContent value="optimization" className="mt-0">
-              {optimizationData && (
+              {optimizationData ? (
                 <Optimization optimizationData={optimizationData} />
+              ) : (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-foreground">Real-Time Optimization View</h2>
+                  <div className="h-64 bg-card rounded-lg border animate-pulse"></div>
+                  <p className="text-center text-muted-foreground">Loading optimization data...</p>
+                </div>
               )}
             </TabsContent>
 
             <TabsContent value="impact" className="mt-0">
-              {impactData && chartData && (
+              {impactData && chartData ? (
                 <Impact impactData={impactData} chartData={chartData} />
+              ) : (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-foreground">Impact Dashboard</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="h-32 bg-card rounded-lg border animate-pulse"></div>
+                    ))}
+                  </div>
+                  <p className="text-center text-muted-foreground">Loading impact metrics...</p>
+                </div>
               )}
             </TabsContent>
           </main>

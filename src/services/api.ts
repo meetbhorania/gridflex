@@ -121,9 +121,37 @@ export const generateDemo = async (): Promise<DemoResponse> => {
       throw new Error(`Backend returned ${response.status}`);
     }
     
-    const data = await response.json();
-    return data;
+    const rawData = await response.json();
+    console.log('Backend response:', rawData);
+    
+    // Handle different response formats
+    // If backend returns { status: "success", agents: {...}, ... }
+    if (rawData.status === "success" || rawData.agents) {
+      return {
+        success: true,
+        data: {
+          agents: rawData.agents,
+          optimization: rawData.optimization,
+          impact: rawData.impact,
+          charts: rawData.charts,
+          timestamp: rawData.timestamp || new Date().toISOString(),
+        }
+      };
+    }
+    
+    // If backend already returns { success: true, data: {...} }
+    if (rawData.success && rawData.data) {
+      return rawData;
+    }
+    
+    // Fallback: assume the entire response is the data
+    return {
+      success: true,
+      data: rawData as BackendResponse,
+    };
+    
   } catch (error) {
+    console.error('API Error:', error);
     throw error;
   }
 };
