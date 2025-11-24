@@ -28,8 +28,8 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Workload Intelligence Agent */}
-        <Card className="bg-gradient-blue text-white p-6 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="bg-gradient-blue text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Brain className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Workload Intelligence Agent</h3>
@@ -37,7 +37,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             <Badge className="bg-success text-white border-0">ACTIVE</Badge>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Jobs Monitored</p>
               <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 50) + 230 : 247}</p>
@@ -52,7 +52,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </div>
           </div>
 
-          <div className="h-20 mb-4">
+          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={workloadData}>
                 <Line type="monotone" dataKey="value" stroke="white" strokeWidth={2} dot={false} />
@@ -60,14 +60,14 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="text-sm flex items-center gap-1 hover:underline">
+          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
             View Details <ArrowUpRight className="h-3 w-3" />
           </a>
         </Card>
 
         {/* Grid Market Agent */}
-        <Card className="bg-gradient-green text-white p-6 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="bg-gradient-green text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Grid Market Agent</h3>
@@ -75,22 +75,22 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             <Badge className="bg-success text-white border-0">ACTIVE</Badge>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Carbon</p>
-              <p className="text-lg font-bold">95g CO2/kWh</p>
+              <p className="text-2xl font-bold">95g CO2/kWh</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Price</p>
-              <p className="text-lg font-bold">£0.08/kWh</p>
+              <p className="text-2xl font-bold">£0.08/kWh</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Forecast</p>
-              <p className="text-lg font-bold">↓ Better</p>
+              <p className="text-2xl font-bold">↓ Better</p>
             </div>
           </div>
 
-          <div className="h-20 mb-4">
+          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={carbonData}>
                 <Area type="monotone" dataKey="value" stroke="white" fill="white" fillOpacity={0.3} />
@@ -98,14 +98,14 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="text-sm flex items-center gap-1 hover:underline">
+          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
             View Details <ArrowUpRight className="h-3 w-3" />
           </a>
         </Card>
 
         {/* Orchestrator */}
-        <Card className="bg-gradient-orange text-gray-900 p-6 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="bg-gradient-orange text-gray-900 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Settings className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Orchestrator</h3>
@@ -113,22 +113,22 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             <Badge className="bg-success text-white border-0">ACTIVE</Badge>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
-              <p className="text-xs opacity-75">Decisions/min</p>
+              <p className="text-xs opacity-90">Decisions/min</p>
               <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 5) + 10 : 12}</p>
             </div>
             <div>
-              <p className="text-xs opacity-75">Response</p>
+              <p className="text-xs opacity-90">Response</p>
               <p className="text-2xl font-bold">&lt;3min</p>
             </div>
             <div>
-              <p className="text-xs opacity-75">Queue</p>
+              <p className="text-xs opacity-90">Queue</p>
               <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 3) + 1 : 3}</p>
             </div>
           </div>
 
-          <div className="h-20 mb-4">
+          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={decisionData}>
                 <Bar dataKey="value" fill="rgba(0,0,0,0.2)" />
@@ -136,7 +136,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="text-sm flex items-center gap-1 hover:underline">
+          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
             View Details <ArrowUpRight className="h-3 w-3" />
           </a>
         </Card>
