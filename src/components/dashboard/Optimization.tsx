@@ -1,79 +1,31 @@
-import { useState, useEffect } from "react";
-import { Brain, TrendingUp, Settings, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { generateNewDecision } from "@/services/mockData";
-import type { Decision } from "@/services/mockData";
 
 interface OptimizationProps {
-  isDemo: boolean;
-  newDecisions?: Decision[];
-  shiftedBlock?: number | null;
+  optimizationData: {
+    timeline: any[];
+    decisions: any[];
+    cost_comparison: {
+      without_gridflex: number;
+      with_gridflex: number;
+      savings_percent: number;
+    };
+    carbon_comparison: {
+      without_gridflex_kg: number;
+      with_gridflex_kg: number;
+      reduction_percent: number;
+    };
+  };
 }
 
-const initialDecisions: Decision[] = [
-  {
-    id: 1,
-    timestamp: "14:23:45",
-    agent: "Orchestrator",
-    icon: "⚙️",
-    decision: "Deferred ML training job to 02:00 (low carbon window)",
-    outcome: "Success",
-    impact: "£120 saved, 0.5 tonnes CO2 reduced"
-  },
-  {
-    id: 2,
-    timestamp: "14:18:12",
-    agent: "Grid Market Agent",
-    icon: "📊",
-    decision: "Carbon intensity dropping - increased compute allocation",
-    outcome: "Success",
-    impact: "15% efficiency gain"
-  },
-  {
-    id: 3,
-    timestamp: "14:12:33",
-    agent: "Workload Intelligence",
-    icon: "🧠",
-    decision: "Identified 12 deferrable batch jobs (total 45 MWh)",
-    outcome: "Success",
-    impact: "Added to optimization queue"
-  },
-];
-
-const workloadBlocks = [
-  { id: 1, start: 0, duration: 4, type: "training", label: "ML Training" },
-  { id: 2, start: 6, duration: 3, type: "inference", label: "Inference" },
-  { id: 3, start: 10, duration: 2, type: "batch", label: "Batch Processing" },
-  { id: 4, start: 14, duration: 4, type: "training", label: "Training" },
-  { id: 5, start: 19, duration: 3, type: "inference", label: "Real-time Inference" },
-];
-
-export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: OptimizationProps) => {
-  const [decisions, setDecisions] = useState<Decision[]>(initialDecisions);
+export const Optimization = ({ optimizationData }: OptimizationProps) => {
   const currentHour = new Date().getHours();
 
-  useEffect(() => {
-    if (newDecisions && newDecisions.length > 0) {
-      setDecisions(prev => [...newDecisions, ...prev].slice(0, 10));
-    }
-  }, [newDecisions]);
-
-  useEffect(() => {
-    if (isDemo && !newDecisions) {
-      const interval = setInterval(() => {
-        const newDecision = generateNewDecision();
-        setDecisions((prev) => [newDecision, ...prev].slice(0, 10));
-      }, 12000);
-
-      return () => clearInterval(interval);
-    }
-  }, [isDemo, newDecisions]);
-
   const getAgentColor = (agent: string) => {
-    if (agent.includes("Workload")) return "bg-blue-500/20 text-blue-700 dark:text-blue-300";
-    if (agent.includes("Grid")) return "bg-green-500/20 text-green-700 dark:text-green-300";
-    if (agent.includes("Orchestrator")) return "bg-orange-500/20 text-orange-700 dark:text-orange-300";
+    if (agent.toLowerCase().includes("workload") || agent.toLowerCase().includes("intelligence")) return "bg-blue-500/20 text-blue-700 dark:text-blue-300";
+    if (agent.toLowerCase().includes("grid") || agent.toLowerCase().includes("market")) return "bg-green-500/20 text-green-700 dark:text-green-300";
+    if (agent.toLowerCase().includes("orchestrator")) return "bg-orange-500/20 text-orange-700 dark:text-orange-300";
     return "bg-gray-500/20 text-gray-700 dark:text-gray-300";
   };
 
@@ -83,6 +35,15 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
       case "inference": return "bg-green-500";
       case "batch": return "bg-orange-500";
       default: return "bg-gray-500";
+    }
+  };
+
+  const getBlockLabel = (type: string) => {
+    switch (type) {
+      case "training": return "ML Training";
+      case "inference": return "Inference";
+      case "batch": return "Batch Processing";
+      default: return "Processing";
     }
   };
 
@@ -104,19 +65,17 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
           {/* Timeline bar */}
           <div className="relative h-32 bg-card rounded border border-border">
             {/* Workload blocks */}
-            {workloadBlocks.map((block) => (
+            {optimizationData.timeline.map((block: any) => (
               <div
                 key={block.id}
                 className={`absolute top-2 h-28 ${getBlockColor(block.type)} rounded opacity-80 hover:opacity-100 transition-all duration-500 cursor-pointer flex items-center justify-center text-white text-xs font-medium ${
-                  shiftedBlock === block.id ? 'ring-2 ring-orange-400 shadow-[0_0_20px_rgba(251,146,60,0.5)]' : ''
+                  block.deferred ? 'ring-2 ring-orange-400 shadow-[0_0_20px_rgba(251,146,60,0.5)]' : ''
                 }`}
                 style={{
-                  left: shiftedBlock === block.id 
-                    ? `${(3 / 24) * 100}%`
-                    : `${(block.start / 24) * 100}%`,
+                  left: `${(block.start / 24) * 100}%`,
                   width: `${(block.duration / 24) * 100}%`,
                 }}
-                title={`${block.label} (${block.start}:00 - ${block.start + block.duration}:00)`}
+                title={`${block.label} (${block.start}:00 - ${block.start + block.duration}:00) | ${block.energy_kwh} kWh${block.deferred ? ' - DEFERRED' : ''}`}
               >
                 {block.label}
               </div>
@@ -161,12 +120,10 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
           </div>
           
           <div className="space-y-3 max-h-96 overflow-y-auto">
-            {decisions.map((decision, index) => (
+            {optimizationData.decisions.map((decision: any, index: number) => (
               <div
                 key={decision.id}
-                className={`flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-all duration-300 ${
-                  index === 0 && newDecisions ? 'animate-fade-in' : ''
-                }`}
+                className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-all duration-300 animate-fade-in"
               >
                 <div className="flex-shrink-0 mt-1 text-2xl">{decision.icon}</div>
                 <div className="flex-1 min-w-0">
@@ -181,7 +138,7 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
                   </div>
                   <p className="text-sm font-medium">{decision.decision}</p>
                   <div className="flex items-center gap-2 mt-2">
-                    <Badge className="bg-success text-white border-0 text-xs">
+                    <Badge className={decision.outcome === 'Success' ? 'bg-success text-white border-0 text-xs' : 'bg-gray-500 text-white border-0 text-xs'}>
                       {decision.outcome}
                     </Badge>
                     <span className="text-xs text-muted-foreground">{decision.impact}</span>
@@ -203,7 +160,7 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Without GridFlex</span>
-                  <span className="font-mono">£180/day</span>
+                  <span className="font-mono">£{optimizationData.cost_comparison.without_gridflex.toFixed(2)}/day</span>
                 </div>
                 <div className="h-2 bg-secondary rounded-full overflow-hidden">
                   <div className="h-full bg-gray-400 w-full"></div>
@@ -211,12 +168,17 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
                 
                 <div className="flex items-center justify-between text-sm mt-4">
                   <span className="text-muted-foreground">With GridFlex</span>
-                  <span className="font-mono font-bold text-success">£120/day</span>
+                  <span className="font-mono font-bold text-success">£{optimizationData.cost_comparison.with_gridflex.toFixed(2)}/day</span>
                 </div>
                 <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-success w-2/3"></div>
+                  <div 
+                    className="h-full bg-success" 
+                    style={{ width: `${(optimizationData.cost_comparison.with_gridflex / optimizationData.cost_comparison.without_gridflex) * 100}%` }}
+                  ></div>
                 </div>
-                <p className="text-xs text-success font-medium mt-1">£60 saved per day (33%)</p>
+                <p className="text-xs text-success font-medium mt-1">
+                  £{(optimizationData.cost_comparison.without_gridflex - optimizationData.cost_comparison.with_gridflex).toFixed(2)} saved per day ({optimizationData.cost_comparison.savings_percent}%)
+                </p>
               </div>
             </div>
 
@@ -226,7 +188,7 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Without GridFlex</span>
-                  <span className="font-mono">450kg CO2</span>
+                  <span className="font-mono">{optimizationData.carbon_comparison.without_gridflex_kg} kg CO2</span>
                 </div>
                 <div className="h-2 bg-secondary rounded-full overflow-hidden">
                   <div className="h-full bg-gray-400 w-full"></div>
@@ -234,12 +196,17 @@ export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: Optimizatio
                 
                 <div className="flex items-center justify-between text-sm mt-4">
                   <span className="text-muted-foreground">With GridFlex</span>
-                  <span className="font-mono font-bold text-success">180kg CO2</span>
+                  <span className="font-mono font-bold text-success">{optimizationData.carbon_comparison.with_gridflex_kg} kg CO2</span>
                 </div>
                 <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-success w-2/5"></div>
+                  <div 
+                    className="h-full bg-success" 
+                    style={{ width: `${(optimizationData.carbon_comparison.with_gridflex_kg / optimizationData.carbon_comparison.without_gridflex_kg) * 100}%` }}
+                  ></div>
                 </div>
-                <p className="text-xs text-success font-medium mt-1">270kg CO2 reduced (60%)</p>
+                <p className="text-xs text-success font-medium mt-1">
+                  {(optimizationData.carbon_comparison.without_gridflex_kg - optimizationData.carbon_comparison.with_gridflex_kg).toFixed(0)} kg CO2 reduced ({optimizationData.carbon_comparison.reduction_percent}%)
+                </p>
               </div>
             </div>
           </div>
