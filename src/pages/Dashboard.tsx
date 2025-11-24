@@ -161,80 +161,80 @@ const Dashboard = () => {
       <Sidebar isDemo={demoState.isRunning} />
 
       {/* Main Content */}
-      <div className="flex-1">
-        {/* Header */}
-        <header className="border-b bg-card">
-          <div className="container mx-auto px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-                  <Zap className="h-6 w-6 text-primary-foreground" />
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col">
+          {/* Header */}
+          <header className="border-b bg-card">
+            <div className="container mx-auto px-6 py-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
+                    <Zap className="h-6 w-6 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <h1 className="text-2xl font-bold text-foreground">GridFlex</h1>
+                    <p className="text-xs text-muted-foreground">Intelligent Compute-Energy Convergence</p>
+                  </div>
                 </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-foreground">GridFlex</h1>
-                  <p className="text-xs text-muted-foreground">Intelligent Compute-Energy Convergence</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center gap-6">
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-auto">
+                
+                <div className="flex items-center gap-6">
                   <TabsList>
                     <TabsTrigger value="agents">Agent Status</TabsTrigger>
                     <TabsTrigger value="optimization">Optimization</TabsTrigger>
                     <TabsTrigger value="impact">Impact</TabsTrigger>
                   </TabsList>
-                </Tabs>
-                
-                <Button onClick={runDemo} disabled={demoState.isRunning} size="lg">
-                  {demoState.isRunning ? "Demo Running..." : "Run Demo"}
-                </Button>
+                  
+                  <Button onClick={runDemo} disabled={demoState.isRunning} size="lg">
+                    {demoState.isRunning ? "Demo Running..." : "Run Demo"}
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        {/* Main Dashboard Content */}
-        <main className="container mx-auto p-6">
-          <TabsContent value="agents" className="mt-0">
-            <AgentStatus
-              isDemo={demoState.isRunning}
-              demoState={{
-                workloadHighlight: demoState.workloadHighlight,
-                gridHighlight: demoState.gridHighlight,
-                orchestratorHighlight: demoState.orchestratorHighlight,
-                workloadData,
-                gridData,
-                orchestratorData,
-              }}
-            />
-          </TabsContent>
+          {/* Main Dashboard Content */}
+          <main className="container mx-auto p-6 flex-1">
+            <TabsContent value="agents" className="mt-0">
+              <AgentStatus
+                isDemo={demoState.isRunning}
+                demoState={{
+                  workloadHighlight: demoState.workloadHighlight,
+                  gridHighlight: demoState.gridHighlight,
+                  orchestratorHighlight: demoState.orchestratorHighlight,
+                  workloadData,
+                  gridData,
+                  orchestratorData,
+                }}
+              />
+            </TabsContent>
 
-          <TabsContent value="optimization" className="mt-0">
-            <Optimization isDemo={demoState.isRunning} newDecisions={newDecisions} shiftedBlock={shiftedBlock} />
-          </TabsContent>
+            <TabsContent value="optimization" className="mt-0">
+              <Optimization isDemo={demoState.isRunning} newDecisions={newDecisions} shiftedBlock={shiftedBlock} />
+            </TabsContent>
 
-          <TabsContent value="impact" className="mt-0">
-            <Impact isDemo={demoState.isRunning} demoMetrics={demoMetrics} />
-          </TabsContent>
-        </main>
+            <TabsContent value="impact" className="mt-0">
+              <Impact isDemo={demoState.isRunning} demoMetrics={demoMetrics} />
+            </TabsContent>
+          </main>
 
-        {/* Footer */}
-        <footer className="border-t bg-card mt-auto">
-          <div className="container mx-auto px-6 py-4">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <p>Built for DEG Hackathon 2025 | GridFlex Team | Meet Bhorania & Manan Suthar</p>
-              <a 
-                href="https://github.com" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-foreground transition-colors"
-              >
-                <Github className="h-4 w-4" />
-              </a>
+          {/* Footer */}
+          <footer className="border-t bg-card mt-auto">
+            <div className="container mx-auto px-6 py-4">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <p>Built for DEG Hackathon 2025 | GridFlex Team | Meet Bhorania & Manan Suthar</p>
+                <a 
+                  href="https://github.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 hover:text-foreground transition-colors"
+                >
+                  <Github className="h-4 w-4" />
+                </a>
+              </div>
             </div>
-          </div>
-        </footer>
-      </div>
+          </footer>
+        </div>
+      </Tabs>
     </div>
   );
 };
