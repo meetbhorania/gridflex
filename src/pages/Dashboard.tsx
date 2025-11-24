@@ -6,10 +6,11 @@ import { AgentStatus } from "@/components/dashboard/AgentStatus";
 import { Optimization } from "@/components/dashboard/Optimization";
 import { Impact } from "@/components/dashboard/Impact";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { Zap, Github, RefreshCw } from "lucide-react";
+import { Github, RefreshCw } from "lucide-react";
 import { generateDemo } from "@/services/api";
 import { mapBackendToAgentData, mapBackendToImpactData, mapBackendToOptimizationData, mapBackendToCharts } from "@/services/dataMapper";
 import type { BackendResponse } from "@/services/api";
+import gridflexLogo from "@/assets/gridflex-logo.jpeg";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("agents");
@@ -173,9 +174,11 @@ const Dashboard = () => {
             <div className="container mx-auto px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-                    <Zap className="h-6 w-6 text-primary-foreground" />
-                  </div>
+                  <img 
+                    src={gridflexLogo} 
+                    alt="GridFlex Logo" 
+                    className="h-10 w-10 rounded-lg object-cover"
+                  />
                   <div>
                     <h1 className="text-2xl font-bold text-foreground">GridFlex</h1>
                     <p className="text-xs text-muted-foreground">Intelligent Compute-Energy Convergence</p>
