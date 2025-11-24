@@ -1,7 +1,6 @@
 import type { BackendResponse, BackendTimeline, BackendDecision } from './api';
 
 export const mapBackendToAgentData = (backend: BackendResponse) => {
-  console.log('Mapping agent data:', backend.agents);
   const { agents } = backend;
   
   if (!agents || !agents.workload || !agents.grid || !agents.orchestrator) {
@@ -35,7 +34,6 @@ export const mapBackendToAgentData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToImpactData = (backend: BackendResponse) => {
-  console.log('Mapping impact data:', backend.impact);
   const { impact } = backend;
   
   if (!impact) {
@@ -52,7 +50,6 @@ export const mapBackendToImpactData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToOptimizationData = (backend: BackendResponse) => {
-  console.log('Mapping optimization data:', backend.optimization);
   const { optimization } = backend;
   
   if (!optimization) {
@@ -91,7 +88,6 @@ export const mapBackendToOptimizationData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToCharts = (backend: BackendResponse) => {
-  console.log('Mapping chart data:', backend.charts);
   const { charts } = backend;
   
   if (!charts) {

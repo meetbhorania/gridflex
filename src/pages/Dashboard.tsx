@@ -17,6 +17,7 @@ const Dashboard = () => {
   const [lastUpdated, setLastUpdated] = useState(0);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
+  const [connectionState, setConnectionState] = useState<"connecting" | "connected" | "disconnected">("connecting");
   const [highlightState, setHighlightState] = useState({
     workload: false,
     grid: false,
@@ -25,15 +26,17 @@ const Dashboard = () => {
 
   // Fetch data from backend
   const fetchData = async (isInitial = false) => {
+    if (isInitial) {
+      setConnectionState("connecting");
+    }
+    
     try {
-      console.log('Fetching data from backend...');
       const response = await generateDemo();
-      console.log('Response received:', response);
       
       if (response.success && response.data) {
-        console.log('Setting backend data:', response.data);
         setBackendData(response.data);
         setLastUpdated(0);
+        setConnectionState("connected");
         
         if (isInitial) {
           setIsLoadingInitial(false);
@@ -45,14 +48,14 @@ const Dashboard = () => {
       }
     } catch (error) {
       console.error("Failed to fetch backend data:", error);
+      setConnectionState("disconnected");
       
       if (isInitial) {
         setIsLoadingInitial(false);
-        toast.error("⚠️ Backend connection failed - Please check console", {
+        toast.error("⚠️ Backend connection failed", {
           duration: 5000,
         });
       } else if (!backendData) {
-        // Only show error if we have no cached data
         console.warn('No cached data available');
       }
     }
@@ -86,15 +89,13 @@ const Dashboard = () => {
     const loadingToast = toast.loading("Running demo...");
 
     try {
-      console.log('Running demo...');
       const response = await generateDemo();
-      console.log('Demo response:', response);
       
       if (response.success && response.data) {
         // Update data immediately
-        console.log('Demo data received:', response.data);
         setBackendData(response.data);
         setLastUpdated(0);
+        setConnectionState("connected");
         
         // Show success and highlight all agents
         toast.success("🎯 Demo Generated - Optimization Complete", { id: loadingToast });
@@ -141,8 +142,6 @@ const Dashboard = () => {
   const impactData = backendData && backendData.impact ? mapBackendToImpactData(backendData) : null;
   const optimizationData = backendData && backendData.optimization ? mapBackendToOptimizationData(backendData) : null;
   const chartData = backendData && backendData.charts ? mapBackendToCharts(backendData) : null;
-  
-  console.log('Mapped data:', { agentData, impactData, optimizationData, chartData });
 
   if (isLoadingInitial) {
     return (
@@ -158,7 +157,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Sidebar */}
-      <Sidebar isDemo={false} />
+      <Sidebar isDemo={false} connectionState={connectionState} />
 
       {/* Main Content */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">

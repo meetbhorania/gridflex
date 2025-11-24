@@ -107,22 +107,43 @@ export const testConnection = async (): Promise<ConnectionStatus> => {
   }
 };
 
+const fetchWithRetry = async (url: string, retryCount = 0): Promise<Response> => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 45000); // 45 second timeout
+  
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal
+    });
+    
+    clearTimeout(timeoutId);
+    return response;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    
+    if (error instanceof Error && error.name === 'AbortError' && retryCount === 0) {
+      console.log('⏱️ Timeout - Backend cold start detected. Retrying in 5 seconds...');
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      return fetchWithRetry(url, retryCount + 1);
+    }
+    
+    throw error;
+  }
+};
+
 export const generateDemo = async (): Promise<DemoResponse> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/demo/generate`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      signal: AbortSignal.timeout(30000),
-    });
+    console.log('🔄 Fetching from backend...');
+    const response = await fetchWithRetry(`${API_BASE_URL}/demo/generate`);
     
     if (!response.ok) {
       throw new Error(`Backend returned ${response.status}`);
     }
     
     const rawData = await response.json();
-    console.log('Backend response:', rawData);
+    console.log('✅ Backend response received successfully');
     
     // Handle different response formats
     // If backend returns { status: "success", agents: {...}, ... }
@@ -151,7 +172,11 @@ export const generateDemo = async (): Promise<DemoResponse> => {
     };
     
   } catch (error) {
-    console.error('API Error:', error);
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.error('❌ Backend timeout after retry');
+      throw new Error('Backend timeout - cold start taking too long');
+    }
+    console.error('❌ API Error:', error);
     throw error;
   }
 };
