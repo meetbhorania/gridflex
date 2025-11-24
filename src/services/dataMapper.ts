@@ -1,7 +1,13 @@
 import type { BackendResponse, BackendTimeline, BackendDecision } from './api';
 
 export const mapBackendToAgentData = (backend: BackendResponse) => {
+  console.log('Mapping agent data:', backend.agents);
   const { agents } = backend;
+  
+  if (!agents || !agents.workload || !agents.grid || !agents.orchestrator) {
+    console.error('Missing agent data:', agents);
+    throw new Error('Invalid agent data structure');
+  }
   
   return {
     workload: {
@@ -29,7 +35,13 @@ export const mapBackendToAgentData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToImpactData = (backend: BackendResponse) => {
+  console.log('Mapping impact data:', backend.impact);
   const { impact } = backend;
+  
+  if (!impact) {
+    console.error('Missing impact data');
+    throw new Error('Invalid impact data structure');
+  }
   
   return {
     cost_saved: impact.total_cost_saved_gbp,
@@ -40,7 +52,13 @@ export const mapBackendToImpactData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToOptimizationData = (backend: BackendResponse) => {
+  console.log('Mapping optimization data:', backend.optimization);
   const { optimization } = backend;
+  
+  if (!optimization) {
+    console.error('Missing optimization data');
+    throw new Error('Invalid optimization data structure');
+  }
   
   // Map timeline blocks
   const timeline = optimization.timeline.map((block: BackendTimeline) => ({
@@ -73,7 +91,13 @@ export const mapBackendToOptimizationData = (backend: BackendResponse) => {
 };
 
 export const mapBackendToCharts = (backend: BackendResponse) => {
+  console.log('Mapping chart data:', backend.charts);
   const { charts } = backend;
+  
+  if (!charts) {
+    console.error('Missing charts data');
+    throw new Error('Invalid charts data structure');
+  }
   
   return {
     costTrend: charts.cost_trend_7days,
