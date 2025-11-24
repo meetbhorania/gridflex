@@ -12,8 +12,8 @@ export interface BackendAgent {
 }
 
 export interface BackendTimeline {
-  job_id: string;
-  job_type: string;
+  id: string;
+  type: string;
   start_hour: number;
   duration: number;
   energy_kwh: number;

@@ -62,11 +62,11 @@ export const mapBackendToOptimizationData = (backend: BackendResponse) => {
   
   // Map timeline blocks
   const timeline = optimization.timeline.map((block: BackendTimeline) => ({
-    id: block.job_id,
+    id: block.id,
     start: block.start_hour,
     duration: block.duration,
-    type: mapJobType(block.job_type),
-    label: formatJobLabel(block.job_type),
+    type: mapJobType(block.type),
+    label: formatJobLabel(block.type),
     energy_kwh: block.energy_kwh,
     deferred: block.deferred,
   }));
@@ -112,21 +112,23 @@ export const mapBackendToCharts = (backend: BackendResponse) => {
 };
 
 // Helper functions
-const mapJobType = (type: string): string => {
+const mapJobType = (type: string | undefined): string => {
+  if (!type) return 'training';
   if (type.includes('training') || type.includes('finetuning')) return 'training';
   if (type.includes('inference')) return 'inference';
   if (type.includes('processing')) return 'batch';
   return 'training';
-};
+}
 
-const formatJobLabel = (type: string): string => {
+const formatJobLabel = (type: string | undefined): string => {
+  if (!type) return 'Processing';
   if (type.includes('training')) return 'ML Training';
   if (type.includes('finetuning')) return 'Model Finetuning';
   if (type.includes('inference') && type.includes('realtime')) return 'Real-time Inference';
   if (type.includes('inference')) return 'Inference';
   if (type.includes('processing')) return 'Batch Processing';
   return 'Processing';
-};
+}
 
 const getAgentIcon = (agent: string): string => {
   if (agent.toLowerCase().includes('orchestrator')) return '⚙️';
