@@ -277,16 +277,7 @@ const Dashboard = () => {
                     >
                       Meet Bhorania
                     </a>
-                    <span>•</span>
-                    <a 
-                      href="https://medium.com/@meet.bhorania" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      Medium
-                    </a>
-                    <span>|</span>
+                    <span>&</span>
                     <a 
                       href="https://www.linkedin.com/in/manansuthar/" 
                       target="_blank" 
@@ -295,7 +286,6 @@ const Dashboard = () => {
                     >
                       Manan Suthar
                     </a>
-                    <span>• AI Engineers, London</span>
                   </div>
                 </div>
                 <a 
