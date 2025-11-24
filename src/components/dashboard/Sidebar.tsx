@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Activity } from "lucide-react";
+import { Activity, Wifi, WifiOff } from "lucide-react";
+import { testConnection, ConnectionStatus } from "@/services/api";
 
 interface SidebarProps {
   isDemo: boolean;
@@ -8,6 +9,7 @@ interface SidebarProps {
 export const Sidebar = ({ isDemo }: SidebarProps) => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [lastUpdated, setLastUpdated] = useState(2);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>({ connected: false });
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -23,6 +25,18 @@ export const Sidebar = ({ isDemo }: SidebarProps) => {
     }, 5000);
 
     return () => clearInterval(updateTimer);
+  }, []);
+
+  useEffect(() => {
+    const checkConnection = async () => {
+      const status = await testConnection();
+      setConnectionStatus(status);
+    };
+
+    checkConnection();
+    const connectionTimer = setInterval(checkConnection, 30000);
+
+    return () => clearInterval(connectionTimer);
   }, []);
 
   const activeAgents = isDemo ? Math.floor(Math.random() * 2) + 3 : 3;
@@ -43,6 +57,34 @@ export const Sidebar = ({ isDemo }: SidebarProps) => {
             day: 'numeric'
           })}
         </p>
+      </div>
+
+      {/* Backend Connection */}
+      <div className="mb-8">
+        <p className="text-sm text-muted-foreground mb-3">Backend Status</p>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            {connectionStatus.connected ? (
+              <>
+                <Wifi className="h-4 w-4 text-success" />
+                <span className="text-sm font-semibold text-success">CONNECTED</span>
+              </>
+            ) : (
+              <>
+                <WifiOff className="h-4 w-4 text-destructive" />
+                <span className="text-sm font-semibold text-destructive">DISCONNECTED</span>
+              </>
+            )}
+          </div>
+          {connectionStatus.connected && connectionStatus.latency && (
+            <p className="text-xs text-muted-foreground">
+              Latency: {connectionStatus.latency}ms
+            </p>
+          )}
+          {connectionStatus.error && (
+            <p className="text-xs text-destructive">{connectionStatus.error}</p>
+          )}
+        </div>
       </div>
 
       {/* System Status */}
