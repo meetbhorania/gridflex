@@ -1,18 +1,20 @@
-import { Settings, PieChart, CheckCircle2, Clock } from "lucide-react";
+import { Settings, PieChart, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { Progress } from "@/components/ui/progress";
+import { useState, useEffect } from "react";
 
 interface OrchestratorModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  agentData?: any;
 }
 
 const decisionData = [
   { name: "Workload Deferral", value: 45, color: "hsl(var(--primary))" },
   { name: "Cost Optimization", value: 30, color: "hsl(var(--success))" },
   { name: "Carbon Reduction", value: 20, color: "hsl(142, 76%, 36%)" },
-  { name: "Emergency Override", value: 5, color: "hsl(var(--muted))" },
+  { name: "Emergency Override", value: 5, color: "hsl(0, 84%, 60%)" }, // RED color
 ];
 
 const queuedJobs = [
@@ -28,7 +30,29 @@ const systemStatus = [
   { component: "Queue Manager", status: "Operational", uptime: 99.8 },
 ];
 
-export const OrchestratorModal = ({ open, onOpenChange }: OrchestratorModalProps) => {
+export const OrchestratorModal = ({ open, onOpenChange, agentData }: OrchestratorModalProps) => {
+  const [lastUpdated, setLastUpdated] = useState(0);
+  const [decisionsPerMin, setDecisionsPerMin] = useState(12);
+  const [queueLength, setQueueLength] = useState(3);
+  const [avgResponse, setAvgResponse] = useState(2.4);
+
+  // Update data every 5 seconds when modal is open
+  useEffect(() => {
+    if (!open) return;
+
+    setLastUpdated(0);
+    const interval = setInterval(() => {
+      setLastUpdated((prev) => prev + 1);
+      
+      // Subtle data updates
+      setDecisionsPerMin((prev) => Math.max(8, Math.min(16, prev + Math.floor((Math.random() - 0.5) * 3))));
+      setQueueLength((prev) => Math.max(0, Math.min(8, prev + Math.floor((Math.random() - 0.5) * 2))));
+      setAvgResponse((prev) => Math.max(1.8, Math.min(3.2, prev + (Math.random() - 0.5) * 0.3)));
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [open]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -46,15 +70,15 @@ export const OrchestratorModal = ({ open, onOpenChange }: OrchestratorModalProps
             <div className="grid grid-cols-4 gap-4">
               <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Decisions/min</p>
-                <p className="text-3xl font-bold text-primary">12</p>
+                <p className="text-3xl font-bold text-primary transition-all duration-300">{decisionsPerMin}</p>
               </div>
               <div className="p-4 bg-success/10 border border-success/20 rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Avg Response</p>
-                <p className="text-3xl font-bold text-success">2.4min</p>
+                <p className="text-3xl font-bold text-success transition-all duration-300">{avgResponse.toFixed(1)}min</p>
               </div>
               <div className="p-4 bg-secondary border border-border rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Queue Length</p>
-                <p className="text-3xl font-bold">3</p>
+                <p className="text-3xl font-bold transition-all duration-300">{queueLength}</p>
               </div>
               <div className="p-4 bg-success/10 border border-success/20 rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Success Rate</p>
@@ -103,9 +127,20 @@ export const OrchestratorModal = ({ open, onOpenChange }: OrchestratorModalProps
                   <div key={item.name} className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
                     <div className="flex items-center gap-3">
                       <div className="w-4 h-4 rounded" style={{ backgroundColor: item.color }} />
-                      <span className="text-sm">{item.name}</span>
+                      <span className={`text-sm ${
+                        item.name === "Emergency Override" ? "font-bold text-red-600" : ""
+                      }`}>
+                        {item.name === "Emergency Override" && (
+                          <AlertTriangle className="inline h-4 w-4 mr-1" />
+                        )}
+                        {item.name}
+                      </span>
                     </div>
-                    <span className="text-sm font-bold">{item.value} decisions</span>
+                    <span className={`text-sm font-bold ${
+                      item.name === "Emergency Override" ? "text-red-600" : ""
+                    }`}>
+                      {item.value} decisions
+                    </span>
                   </div>
                 ))}
               </div>
@@ -179,6 +214,13 @@ export const OrchestratorModal = ({ open, onOpenChange }: OrchestratorModalProps
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Last Updated */}
+          <div className="mt-4 pt-4 border-t text-center">
+            <p className="text-xs text-muted-foreground">
+              Last updated: {lastUpdated} seconds ago
+            </p>
           </div>
         </div>
       </DialogContent>

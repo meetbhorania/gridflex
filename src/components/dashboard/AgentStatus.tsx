@@ -20,6 +20,9 @@ interface AgentStatusProps {
   };
 }
 
+// Mini chart transitions
+const chartTransitionStyle = "transition-all duration-300 ease-in-out";
+
 export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => {
   const [workloadModalOpen, setWorkloadModalOpen] = useState(false);
   const [gridModalOpen, setGridModalOpen] = useState(false);
@@ -36,22 +39,34 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
       <h2 className="text-2xl font-bold text-foreground">Agent Status</h2>
       
       {/* Modals */}
-      <WorkloadAgentModal open={workloadModalOpen} onOpenChange={setWorkloadModalOpen} />
-      <GridMarketModal open={gridModalOpen} onOpenChange={setGridModalOpen} />
-      <OrchestratorModal open={orchestratorModalOpen} onOpenChange={setOrchestratorModalOpen} />
+      <WorkloadAgentModal 
+        open={workloadModalOpen} 
+        onOpenChange={setWorkloadModalOpen}
+        agentData={workload}
+      />
+      <GridMarketModal 
+        open={gridModalOpen} 
+        onOpenChange={setGridModalOpen}
+        agentData={grid}
+      />
+      <OrchestratorModal 
+        open={orchestratorModalOpen} 
+        onOpenChange={setOrchestratorModalOpen}
+        agentData={orchestrator}
+      />
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Workload Intelligence Agent */}
-        <Card className={`bg-gradient-blue text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${highlightState.workload ? 'ring-4 ring-blue-400 shadow-[0_0_30px_rgba(59,130,246,0.5)] animate-pulse' : ''}`}>
-          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
+        <Card className={`bg-gradient-blue text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-6 rounded-xl ${highlightState.workload ? 'ring-4 ring-blue-400 shadow-[0_0_30px_rgba(59,130,246,0.5)] animate-pulse' : ''}`}>
+          <div className="absolute top-6 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Brain className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Workload Intelligence Agent</h3>
             </div>
-            <Badge className="bg-success text-white border-0">ACTIVE</Badge>
+            <Badge className="bg-success text-white border-0 shadow-sm">ACTIVE</Badge>
           </div>
 
-          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
+          <div className="absolute top-[80px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Jobs Monitored</p>
               <p className="text-2xl font-bold transition-all duration-300">{workload.jobs_monitored}</p>
@@ -66,9 +81,9 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
             </div>
           </div>
 
-          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
+          <div className="absolute top-[240px] left-6 right-6 h-[120px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={workloadChartData}>
+              <LineChart data={workloadChartData} className={chartTransitionStyle}>
                 <Line type="monotone" dataKey="value" stroke="white" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -76,23 +91,23 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
 
           <button 
             onClick={() => setWorkloadModalOpen(true)}
-            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+            className="absolute bottom-6 right-6 text-sm flex items-center gap-1 hover:underline transition-all hover:gap-2"
           >
             View Details <ArrowUpRight className="h-3 w-3" />
           </button>
         </Card>
 
         {/* Grid Market Agent */}
-        <Card className={`bg-gradient-green text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${highlightState.grid ? 'ring-4 ring-green-400 shadow-[0_0_30px_rgba(34,197,94,0.5)] animate-pulse' : ''}`}>
-          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
+        <Card className={`bg-gradient-green text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-6 rounded-xl ${highlightState.grid ? 'ring-4 ring-green-400 shadow-[0_0_30px_rgba(34,197,94,0.5)] animate-pulse' : ''}`}>
+          <div className="absolute top-6 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Grid Market Agent</h3>
             </div>
-            <Badge className="bg-success text-white border-0">ACTIVE</Badge>
+            <Badge className="bg-success text-white border-0 shadow-sm">ACTIVE</Badge>
           </div>
 
-          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
+          <div className="absolute top-[80px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Carbon</p>
               <p className="text-2xl font-bold transition-all duration-300">{grid.carbon} gCO2/kWh</p>
@@ -109,33 +124,33 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
             </div>
           </div>
 
-          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
+          <div className="absolute top-[240px] left-6 right-6 h-[120px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={carbonChartData}>
-                <Area type="monotone" dataKey="value" stroke="white" fill="white" fillOpacity={0.3} />
+              <AreaChart data={carbonChartData} className={chartTransitionStyle}>
+                <Area type="monotone" dataKey="value" stroke="white" fill="white" fillOpacity={0.3} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
 
           <button 
             onClick={() => setGridModalOpen(true)}
-            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+            className="absolute bottom-6 right-6 text-sm flex items-center gap-1 hover:underline transition-all hover:gap-2"
           >
             View Details <ArrowUpRight className="h-3 w-3" />
           </button>
         </Card>
 
         {/* Orchestrator */}
-        <Card className={`bg-gradient-orange text-gray-900 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${highlightState.orchestrator ? 'ring-4 ring-orange-400 shadow-[0_0_30px_rgba(251,146,60,0.5)] animate-pulse' : ''}`}>
-          <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
+        <Card className={`bg-gradient-orange text-gray-900 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-6 rounded-xl ${highlightState.orchestrator ? 'ring-4 ring-orange-400 shadow-[0_0_30px_rgba(251,146,60,0.5)] animate-pulse' : ''}`}>
+          <div className="absolute top-6 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Settings className="h-6 w-6" />
               <h3 className="text-lg font-semibold">Orchestrator</h3>
             </div>
-            <Badge className="bg-success text-white border-0">ACTIVE</Badge>
+            <Badge className="bg-success text-white border-0 shadow-sm">ACTIVE</Badge>
           </div>
 
-          <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
+          <div className="absolute top-[80px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Decisions/min</p>
               <p className="text-2xl font-bold transition-all duration-300">{orchestrator.decisions_per_min}</p>
@@ -150,17 +165,17 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
             </div>
           </div>
 
-          <div className="absolute top-[250px] left-6 right-6 h-[100px]">
+          <div className="absolute top-[240px] left-6 right-6 h-[120px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={decisionChartData}>
-                <Bar dataKey="value" fill="rgba(0,0,0,0.2)" />
+              <BarChart data={decisionChartData} className={chartTransitionStyle}>
+                <Bar dataKey="value" fill="rgba(0,0,0,0.2)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
           <button 
             onClick={() => setOrchestratorModalOpen(true)}
-            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+            className="absolute bottom-6 right-6 text-sm flex items-center gap-1 hover:underline transition-all hover:gap-2"
           >
             View Details <ArrowUpRight className="h-3 w-3" />
           </button>

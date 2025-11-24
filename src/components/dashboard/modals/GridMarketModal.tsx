@@ -1,10 +1,12 @@
 import { TrendingUp, Cloud, Zap, Target } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceLine } from "recharts";
+import { useState, useEffect } from "react";
 
 interface GridMarketModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  agentData?: any;
 }
 
 const forecastData = Array.from({ length: 24 }, (_, i) => ({
@@ -19,8 +21,27 @@ const opportunities = [
   { time: "22:00-24:00", type: "Off-Peak Pricing", carbon: "80g CO2/kWh", price: "£0.04/kWh", potential: "High" },
 ];
 
-export const GridMarketModal = ({ open, onOpenChange }: GridMarketModalProps) => {
+export const GridMarketModal = ({ open, onOpenChange, agentData }: GridMarketModalProps) => {
   const currentHour = new Date().getHours();
+  const [lastUpdated, setLastUpdated] = useState(0);
+  const [carbonIntensity, setCarbonIntensity] = useState(171);
+  const [currentPrice, setCurrentPrice] = useState(0.08);
+  
+  // Update data every 5 seconds when modal is open
+  useEffect(() => {
+    if (!open) return;
+
+    setLastUpdated(0);
+    const interval = setInterval(() => {
+      setLastUpdated((prev) => prev + 1);
+      
+      // Subtle data updates
+      setCarbonIntensity((prev) => Math.max(140, Math.min(190, prev + (Math.random() - 0.5) * 5)));
+      setCurrentPrice((prev) => Math.max(0.05, Math.min(0.12, prev + (Math.random() - 0.5) * 0.01)));
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [open]);
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -43,23 +64,37 @@ export const GridMarketModal = ({ open, onOpenChange }: GridMarketModalProps) =>
               <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-sm text-muted-foreground">Carbon Intensity</p>
-                  <span className="text-xs font-medium text-red-600 bg-red-500/20 px-2 py-0.5 rounded">Above Cap</span>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded transition-all ${
+                    carbonIntensity > 150 
+                      ? 'text-red-600 bg-red-500/20' 
+                      : 'text-success bg-success/20'
+                  }`}>
+                    {carbonIntensity > 150 ? 'Above Cap' : 'Below Cap'}
+                  </span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-2">
-                  <p className="text-2xl font-bold text-red-600">171</p>
+                  <p className={`text-2xl font-bold transition-all duration-300 ${
+                    carbonIntensity > 150 ? 'text-red-600' : 'text-success'
+                  }`}>
+                    {Math.round(carbonIntensity)}
+                  </p>
                   <p className="text-sm text-muted-foreground">/ 150 gCO2/kWh</p>
                 </div>
                 <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
                   <div 
-                    className="h-full bg-red-500 transition-all" 
-                    style={{ width: `${Math.min((171 / 150) * 100, 100)}%` }}
+                    className={`h-full transition-all duration-300 ${
+                      carbonIntensity > 150 ? 'bg-red-500' : 'bg-success'
+                    }`}
+                    style={{ width: `${Math.min((carbonIntensity / 150) * 100, 100)}%` }}
                   ></div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">Cap: 150g CO2/kWh</p>
               </div>
               <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
                 <p className="text-sm text-muted-foreground mb-1">Current Price</p>
-                <p className="text-2xl font-bold text-primary">£0.08/kWh</p>
+                <p className="text-2xl font-bold text-primary transition-all duration-300">
+                  £{currentPrice.toFixed(2)}/kWh
+                </p>
                 <p className="text-xs text-primary mt-1">↓ £0.02 vs peak</p>
               </div>
               <div className="p-4 bg-secondary border border-border rounded-lg">
@@ -172,6 +207,13 @@ export const GridMarketModal = ({ open, onOpenChange }: GridMarketModalProps) =>
                 <p className="text-xs text-muted-foreground">By optimizing to off-peak hours</p>
               </div>
             </div>
+          </div>
+
+          {/* Last Updated */}
+          <div className="mt-4 pt-4 border-t text-center">
+            <p className="text-xs text-muted-foreground">
+              Last updated: {lastUpdated} seconds ago
+            </p>
           </div>
         </div>
       </DialogContent>
