@@ -1,76 +1,80 @@
+import { useState, useEffect } from "react";
+import { Brain, TrendingUp, Settings, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Brain, TrendingUp, Settings, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { generateNewDecision } from "@/services/mockData";
+import type { Decision } from "@/services/mockData";
 
 interface OptimizationProps {
   isDemo: boolean;
-}
-
-interface Decision {
-  id: number;
-  time: string;
-  agent: "workload" | "grid" | "orchestrator";
-  text: string;
-  outcome: "success" | "pending";
+  newDecisions?: Decision[];
+  shiftedBlock?: number | null;
 }
 
 const initialDecisions: Decision[] = [
-  { id: 1, time: "14:23:45", agent: "orchestrator", text: "Deferred ML training job to 02:00 (low carbon window)", outcome: "success" },
-  { id: 2, time: "14:18:12", agent: "grid", text: "Carbon intensity dropping - increased compute allocation", outcome: "success" },
-  { id: 3, time: "14:12:33", agent: "workload", text: "Identified 12 deferrable batch jobs (total 45 MWh)", outcome: "success" },
-  { id: 4, time: "14:05:21", agent: "orchestrator", text: "Shifted inference workload to region with 40% renewable energy", outcome: "success" },
-  { id: 5, time: "13:58:44", agent: "grid", text: "Price spike detected - paused non-critical workloads", outcome: "success" },
+  {
+    id: 1,
+    timestamp: "14:23:45",
+    agent: "Orchestrator",
+    icon: "⚙️",
+    decision: "Deferred ML training job to 02:00 (low carbon window)",
+    outcome: "Success",
+    impact: "£120 saved, 0.5 tonnes CO2 reduced"
+  },
+  {
+    id: 2,
+    timestamp: "14:18:12",
+    agent: "Grid Market Agent",
+    icon: "📊",
+    decision: "Carbon intensity dropping - increased compute allocation",
+    outcome: "Success",
+    impact: "15% efficiency gain"
+  },
+  {
+    id: 3,
+    timestamp: "14:12:33",
+    agent: "Workload Intelligence",
+    icon: "🧠",
+    decision: "Identified 12 deferrable batch jobs (total 45 MWh)",
+    outcome: "Success",
+    impact: "Added to optimization queue"
+  },
 ];
 
 const workloadBlocks = [
-  { start: 0, duration: 4, type: "training", label: "ML Training" },
-  { start: 6, duration: 3, type: "inference", label: "Inference" },
-  { start: 10, duration: 2, type: "batch", label: "Batch Processing" },
-  { start: 14, duration: 4, type: "training", label: "Training" },
-  { start: 19, duration: 3, type: "inference", label: "Real-time Inference" },
+  { id: 1, start: 0, duration: 4, type: "training", label: "ML Training" },
+  { id: 2, start: 6, duration: 3, type: "inference", label: "Inference" },
+  { id: 3, start: 10, duration: 2, type: "batch", label: "Batch Processing" },
+  { id: 4, start: 14, duration: 4, type: "training", label: "Training" },
+  { id: 5, start: 19, duration: 3, type: "inference", label: "Real-time Inference" },
 ];
 
-export const Optimization = ({ isDemo }: OptimizationProps) => {
-  const [decisions, setDecisions] = useState(initialDecisions);
+export const Optimization = ({ isDemo, newDecisions, shiftedBlock }: OptimizationProps) => {
+  const [decisions, setDecisions] = useState<Decision[]>(initialDecisions);
   const currentHour = new Date().getHours();
 
   useEffect(() => {
-    if (!isDemo) return;
-
-    const interval = setInterval(() => {
-      const newDecision: Decision = {
-        id: Date.now(),
-        time: new Date().toLocaleTimeString('en-US', { hour12: false }),
-        agent: ["workload", "grid", "orchestrator"][Math.floor(Math.random() * 3)] as Decision["agent"],
-        text: [
-          "Optimized workload placement for cost savings",
-          "Carbon intensity improved - scaling up operations",
-          "Detected price opportunity - shifting compute",
-          "Real-time adjustment for grid conditions",
-        ][Math.floor(Math.random() * 4)],
-        outcome: "success",
-      };
-      setDecisions((prev) => [newDecision, ...prev.slice(0, 4)]);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [isDemo]);
-
-  const getAgentIcon = (agent: Decision["agent"]) => {
-    switch (agent) {
-      case "workload": return <Brain className="h-4 w-4" />;
-      case "grid": return <TrendingUp className="h-4 w-4" />;
-      case "orchestrator": return <Settings className="h-4 w-4" />;
+    if (newDecisions && newDecisions.length > 0) {
+      setDecisions(prev => [...newDecisions, ...prev].slice(0, 10));
     }
-  };
+  }, [newDecisions]);
 
-  const getAgentColor = (agent: Decision["agent"]) => {
-    switch (agent) {
-      case "workload": return "text-blue-600";
-      case "grid": return "text-green-600";
-      case "orchestrator": return "text-orange-600";
+  useEffect(() => {
+    if (isDemo && !newDecisions) {
+      const interval = setInterval(() => {
+        const newDecision = generateNewDecision();
+        setDecisions((prev) => [newDecision, ...prev].slice(0, 10));
+      }, 12000);
+
+      return () => clearInterval(interval);
     }
+  }, [isDemo, newDecisions]);
+
+  const getAgentColor = (agent: string) => {
+    if (agent.includes("Workload")) return "bg-blue-500/20 text-blue-700 dark:text-blue-300";
+    if (agent.includes("Grid")) return "bg-green-500/20 text-green-700 dark:text-green-300";
+    if (agent.includes("Orchestrator")) return "bg-orange-500/20 text-orange-700 dark:text-orange-300";
+    return "bg-gray-500/20 text-gray-700 dark:text-gray-300";
   };
 
   const getBlockColor = (type: string) => {
@@ -100,12 +104,16 @@ export const Optimization = ({ isDemo }: OptimizationProps) => {
           {/* Timeline bar */}
           <div className="relative h-32 bg-card rounded border border-border">
             {/* Workload blocks */}
-            {workloadBlocks.map((block, idx) => (
+            {workloadBlocks.map((block) => (
               <div
-                key={idx}
-                className={`absolute top-2 h-28 ${getBlockColor(block.type)} rounded opacity-80 hover:opacity-100 transition-opacity cursor-pointer flex items-center justify-center text-white text-xs font-medium`}
+                key={block.id}
+                className={`absolute top-2 h-28 ${getBlockColor(block.type)} rounded opacity-80 hover:opacity-100 transition-all duration-500 cursor-pointer flex items-center justify-center text-white text-xs font-medium ${
+                  shiftedBlock === block.id ? 'ring-2 ring-orange-400 shadow-[0_0_20px_rgba(251,146,60,0.5)]' : ''
+                }`}
                 style={{
-                  left: `${(block.start / 24) * 100}%`,
+                  left: shiftedBlock === block.id 
+                    ? `${(3 / 24) * 100}%`
+                    : `${(block.start / 24) * 100}%`,
                   width: `${(block.duration / 24) * 100}%`,
                 }}
                 title={`${block.label} (${block.start}:00 - ${block.start + block.duration}:00)`}
@@ -153,23 +161,30 @@ export const Optimization = ({ isDemo }: OptimizationProps) => {
           </div>
           
           <div className="space-y-3 max-h-96 overflow-y-auto">
-            {decisions.map((decision) => (
+            {decisions.map((decision, index) => (
               <div
                 key={decision.id}
-                className="bg-secondary rounded-lg p-4 hover:bg-secondary/80 transition-colors animate-fade-in"
+                className={`flex items-start gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-all duration-300 ${
+                  index === 0 && newDecisions ? 'animate-fade-in' : ''
+                }`}
               >
-                <div className="flex items-start gap-3">
-                  <div className={`p-2 rounded ${getAgentColor(decision.agent)}`}>
-                    {getAgentIcon(decision.agent)}
+                <div className="flex-shrink-0 mt-1 text-2xl">{decision.icon}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Badge
+                      variant="outline"
+                      className={`${getAgentColor(decision.agent)} border-0 text-xs`}
+                    >
+                      {decision.agent}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">{decision.timestamp}</span>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-foreground">{decision.text}</p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs text-muted-foreground">{decision.time}</span>
-                      <Badge variant={decision.outcome === "success" ? "default" : "secondary"} className="text-xs">
-                        {decision.outcome === "success" ? "Success" : "Pending"}
-                      </Badge>
-                    </div>
+                  <p className="text-sm font-medium">{decision.decision}</p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge className="bg-success text-white border-0 text-xs">
+                      {decision.outcome}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">{decision.impact}</span>
                   </div>
                 </div>
               </div>
