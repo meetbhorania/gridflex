@@ -6,7 +6,6 @@ import { AgentStatus } from "@/components/dashboard/AgentStatus";
 import { Optimization } from "@/components/dashboard/Optimization";
 import { Impact } from "@/components/dashboard/Impact";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { DemoOverlay } from "@/components/dashboard/DemoOverlay";
 import { Zap, Github, RefreshCw } from "lucide-react";
 import { generateDemo } from "@/services/api";
 import { mapBackendToAgentData, mapBackendToImpactData, mapBackendToOptimizationData, mapBackendToCharts } from "@/services/dataMapper";
@@ -24,8 +23,6 @@ const Dashboard = () => {
     grid: false,
     orchestrator: false,
   });
-  const [showDemoOverlay, setShowDemoOverlay] = useState(false);
-  const [demoStep, setDemoStep] = useState(0);
 
   // Fetch data from backend
   const fetchData = async (isInitial = false) => {
@@ -89,8 +86,7 @@ const Dashboard = () => {
 
   const runDemo = async () => {
     setIsLoadingDemo(true);
-    setShowDemoOverlay(true);
-    setDemoStep(0);
+    const loadingToast = toast.loading("Running demo...");
 
     try {
       const response = await generateDemo();
@@ -100,66 +96,45 @@ const Dashboard = () => {
         setBackendData(response.data);
         setLastUpdated(0);
         setConnectionState("connected");
+        
+        // Show success and highlight all agents
+        toast.success("🎯 Demo Generated - Optimization Complete", { id: loadingToast });
+        
+        // Pulse all agent cards
+        setHighlightState({ workload: true, grid: true, orchestrator: true });
+        
+        setTimeout(() => {
+          setHighlightState({ workload: false, grid: false, orchestrator: false });
+        }, 1500);
+        
+        // Auto-switch to Impact tab after 2 seconds
+        setTimeout(() => {
+          setActiveTab("impact");
+          
+          // Flash hero metrics
+          if (response.data.impact) {
+            const impactData = mapBackendToImpactData(response.data);
+            
+            // Show final success toast
+            setTimeout(() => {
+              toast.success(
+                `✓ Saved £${impactData.cost_saved.toLocaleString()}, reduced ${impactData.carbon_reduced} tonnes CO2`,
+                { duration: 5000 }
+              );
+            }, 500);
+          }
+        }, 2000);
+        
         setIsLoadingDemo(false);
       } else {
+        console.error('Invalid demo response:', response);
         throw new Error(response.message || "Failed to generate demo");
       }
     } catch (error) {
       console.error("Demo generation failed:", error);
-      toast.error("⚠️ Backend connection failed", { duration: 3000 });
+      toast.error("⚠️ Backend connection failed - Check console for details", { id: loadingToast });
       setIsLoadingDemo(false);
-      setShowDemoOverlay(false);
     }
-  };
-
-  const handleDemoStepChange = (step: number) => {
-    setDemoStep(step);
-    
-    // Step 1: Highlight Workload Agent
-    if (step === 1) {
-      setHighlightState({ workload: true, grid: false, orchestrator: false });
-      setActiveTab("agents");
-    }
-    
-    // Step 2: Highlight Grid Market Agent
-    if (step === 2) {
-      setHighlightState({ workload: false, grid: true, orchestrator: false });
-      setActiveTab("agents");
-    }
-    
-    // Step 3: Highlight Orchestrator
-    if (step === 3) {
-      setHighlightState({ workload: false, grid: false, orchestrator: true });
-      setActiveTab("agents");
-    }
-    
-    // Step 4: Switch to Optimization tab
-    if (step === 4) {
-      setHighlightState({ workload: false, grid: false, orchestrator: false });
-      setActiveTab("optimization");
-    }
-    
-    // Step 5: Switch to Impact tab
-    if (step === 5) {
-      setHighlightState({ workload: false, grid: false, orchestrator: false });
-      setActiveTab("impact");
-      
-      // Show success toast
-      if (backendData?.impact) {
-        const impactData = mapBackendToImpactData(backendData);
-        setTimeout(() => {
-          toast.success(
-            `✅ Saved £${impactData.cost_saved.toLocaleString()}, reduced ${impactData.carbon_reduced} tonnes CO2`,
-            { duration: 4000 }
-          );
-        }, 500);
-      }
-    }
-  };
-
-  const handleCloseDemoOverlay = () => {
-    setShowDemoOverlay(false);
-    setHighlightState({ workload: false, grid: false, orchestrator: false });
   };
 
   // Map backend data for components with safe checks
@@ -181,14 +156,6 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Demo Overlay */}
-      {showDemoOverlay && (
-        <DemoOverlay 
-          onClose={handleCloseDemoOverlay}
-          onStepChange={handleDemoStepChange}
-        />
-      )}
-
       {/* Left Sidebar */}
       <Sidebar 
         isDemo={false} 
@@ -196,14 +163,11 @@ const Dashboard = () => {
         currentCarbon={backendData?.agents.grid.carbon_intensity}
         currentPrice={backendData?.agents.grid.energy_price}
         timeline={backendData?.optimization.timeline}
-        lastUpdatedTrigger={lastUpdated}
       />
 
       {/* Main Content */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <div className="flex-1 flex flex-col transition-opacity duration-300"
-          key={activeTab}
-        >
+        <div className="flex-1 flex flex-col">
           {/* Header */}
           <header className="border-b bg-card">
             <div className="container mx-auto px-6 py-4">
@@ -219,25 +183,10 @@ const Dashboard = () => {
                 </div>
                 
                 <div className="flex items-center gap-6">
-                  <TabsList className="bg-muted">
-                    <TabsTrigger 
-                      value="agents"
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm transition-all"
-                    >
-                      Agent Status
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="optimization"
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm transition-all"
-                    >
-                      Optimization
-                    </TabsTrigger>
-                    <TabsTrigger 
-                      value="impact"
-                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm transition-all"
-                    >
-                      Impact
-                    </TabsTrigger>
+                  <TabsList>
+                    <TabsTrigger value="agents">Agent Status</TabsTrigger>
+                    <TabsTrigger value="optimization">Optimization</TabsTrigger>
+                    <TabsTrigger value="impact">Impact</TabsTrigger>
                   </TabsList>
                   
                   <Button onClick={runDemo} disabled={isLoadingDemo} size="lg">
@@ -257,7 +206,7 @@ const Dashboard = () => {
 
           {/* Main Dashboard Content */}
           <main className="container mx-auto p-6 flex-1">
-            <TabsContent value="agents" className="mt-0 animate-fade-in">
+            <TabsContent value="agents" className="mt-0">
               {agentData ? (
                 <AgentStatus
                   agentData={agentData}
@@ -282,7 +231,7 @@ const Dashboard = () => {
               )}
             </TabsContent>
 
-            <TabsContent value="optimization" className="mt-0 animate-fade-in">
+            <TabsContent value="optimization" className="mt-0">
               {optimizationData ? (
                 <Optimization optimizationData={optimizationData} />
               ) : (
@@ -294,7 +243,7 @@ const Dashboard = () => {
               )}
             </TabsContent>
 
-            <TabsContent value="impact" className="mt-0 animate-fade-in">
+            <TabsContent value="impact" className="mt-0">
               {impactData && chartData ? (
                 <Impact impactData={impactData} chartData={chartData} />
               ) : (
