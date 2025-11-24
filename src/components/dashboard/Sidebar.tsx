@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Activity, Wifi, WifiOff, Loader2, Clock, TrendingDown, Zap } from "lucide-react";
+import { useCountdown } from "@/hooks/useCountdown";
 import type { BackendTimeline } from "@/services/api";
 
 interface SidebarProps {
@@ -8,6 +9,7 @@ interface SidebarProps {
   currentCarbon?: number;
   currentPrice?: number;
   timeline?: BackendTimeline[];
+  lastUpdatedTrigger?: number;
 }
 
 export const Sidebar = ({ 
@@ -15,10 +17,12 @@ export const Sidebar = ({
   connectionState = "disconnected",
   currentCarbon = 171,
   currentPrice = 0.08,
-  timeline = []
+  timeline = [],
+  lastUpdatedTrigger = 0
 }: SidebarProps) => {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [lastUpdated, setLastUpdated] = useState(2);
+  const [lastUpdatedSeconds, setLastUpdatedSeconds] = useState(0);
+  const [pulseAnimation, setPulseAnimation] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -30,11 +34,24 @@ export const Sidebar = ({
 
   useEffect(() => {
     const updateTimer = setInterval(() => {
-      setLastUpdated((prev) => (prev >= 60 ? 2 : prev + 1));
-    }, 5000);
+      setLastUpdatedSeconds((prev) => prev + 1);
+    }, 1000);
 
     return () => clearInterval(updateTimer);
   }, []);
+
+  // Reset counter when data is refreshed
+  useEffect(() => {
+    setLastUpdatedSeconds(0);
+  }, [lastUpdatedTrigger]);
+
+  // Trigger pulse animation when lastUpdatedSeconds resets to 0
+  useEffect(() => {
+    if (lastUpdatedSeconds === 0) {
+      setPulseAnimation(true);
+      setTimeout(() => setPulseAnimation(false), 600);
+    }
+  }, [lastUpdatedSeconds]);
 
   const activeAgents = isDemo ? Math.floor(Math.random() * 2) + 3 : 3;
 
@@ -47,31 +64,26 @@ export const Sidebar = ({
     location: "Glasgow Afternoon"
   };
 
-  // Calculate time status
+  const { countdown, isActive } = useCountdown(optimalWindow.startHour);
+
   const getTimeStatus = () => {
     const now = currentTime.getHours() + currentTime.getMinutes() / 60;
     const { startHour, endHour } = optimalWindow;
     
     if (now >= startHour && now < endHour) {
-      const remaining = endHour - now;
       return {
         status: "active",
-        message: `Active NOW (${remaining.toFixed(1)}h remaining)`,
-        badge: "Execute NOW"
+        badge: { text: "Execute NOW", type: "success" as const }
       };
     } else if (now < startHour) {
-      const hoursUntil = startHour - now;
       return {
         status: "waiting",
-        message: `Starts in ${hoursUntil.toFixed(1)} hours`,
-        badge: "Deferring..."
+        badge: { text: "Deferring...", type: "warning" as const }
       };
     } else {
-      const hoursUntilNext = (24 - now) + startHour;
       return {
         status: "passed",
-        message: `Next window in ${hoursUntilNext.toFixed(1)}h`,
-        badge: "Avoid - High carbon"
+        badge: { text: "Avoid - High carbon", type: "error" as const }
       };
     }
   };
@@ -190,13 +202,13 @@ export const Sidebar = ({
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground">Optimal Window:</p>
               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                timeStatus.status === "active" 
+                timeStatus.badge.type === "success" 
                   ? "bg-emerald-500/20 text-emerald-600" 
-                  : timeStatus.status === "waiting"
+                  : timeStatus.badge.type === "warning"
                   ? "bg-orange-500/20 text-orange-600"
                   : "bg-red-500/20 text-red-600"
               }`}>
-                {timeStatus.badge}
+                {timeStatus.badge.text}
               </span>
             </div>
             
@@ -204,7 +216,7 @@ export const Sidebar = ({
               <p className="text-sm font-semibold text-foreground">{optimalWindow.location}</p>
               <div className="flex items-center gap-2 mt-1">
                 <Clock className="h-3 w-3 text-muted-foreground" />
-                <p className="text-xs text-muted-foreground">{timeStatus.message}</p>
+                <p className="text-xs font-mono text-foreground font-semibold">{countdown}</p>
               </div>
             </div>
 
@@ -263,9 +275,9 @@ export const Sidebar = ({
       <div className="flex-1"></div>
 
       {/* Last Updated */}
-      <div className="mt-auto pt-6 border-t border-border">
+      <div className={`mt-auto pt-6 border-t border-border transition-all ${pulseAnimation ? 'animate-pulse-green' : ''}`}>
         <p className="text-xs text-muted-foreground">
-          Last Updated: <span className="font-medium">{lastUpdated} sec ago</span>
+          Last Updated: <span className={`font-medium ${pulseAnimation ? 'text-success font-bold' : ''}`}>{lastUpdatedSeconds} sec ago</span>
         </p>
       </div>
     </aside>
