@@ -26,7 +26,7 @@ export const testConnection = async (): Promise<ConnectionStatus> => {
       headers: {
         'Content-Type': 'application/json',
       },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
     
     const latency = Date.now() - startTime;
