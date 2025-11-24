@@ -264,14 +264,48 @@ const Dashboard = () => {
           <footer className="border-t bg-card mt-auto">
             <div className="container mx-auto px-6 py-4">
               <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <p>Built for DEG Hackathon 2025 | GridFlex Team | Meet Bhorania & Manan Suthar</p>
+                <div className="flex flex-col gap-1">
+                  <p className="font-semibold text-foreground">Intelligent Compute-Energy Convergence Platform</p>
+                  <p>Built for DEG Hackathon 2025 | London</p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>Created by</span>
+                    <a 
+                      href="https://www.linkedin.com/in/meetbhorania/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Meet Bhorania
+                    </a>
+                    <span>•</span>
+                    <a 
+                      href="https://medium.com/@meet.bhorania" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      Medium
+                    </a>
+                    <span>|</span>
+                    <a 
+                      href="https://www.linkedin.com/in/manansuthar/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Manan Suthar
+                    </a>
+                    <span>• AI Engineers, London</span>
+                  </div>
+                </div>
                 <a 
-                  href="https://github.com" 
+                  href="https://github.com/MananSuthar07/GridFlex.git" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-foreground transition-colors"
                 >
                   <Github className="h-4 w-4" />
+                  <span className="hidden sm:inline">GitHub</span>
                 </a>
               </div>
             </div>
