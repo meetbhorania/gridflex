@@ -11,10 +11,10 @@ interface OrchestratorModalProps {
 }
 
 const decisionData = [
-  { name: "Workload Deferral", value: 45, color: "hsl(var(--primary))" },
+  { name: "Defer Workload", value: 45, color: "hsl(var(--primary))" },
   { name: "Cost Optimization", value: 30, color: "hsl(var(--success))" },
   { name: "Carbon Reduction", value: 20, color: "hsl(142, 76%, 36%)" },
-  { name: "Emergency Override", value: 5, color: "hsl(0, 84%, 60%)" }, // RED color
+  { name: "Emergency", value: 5, color: "hsl(0, 84%, 60%)" }, // RED color
 ];
 
 const queuedJobs = [
@@ -130,19 +130,19 @@ export const OrchestratorModal = ({ open, onOpenChange, agentData }: Orchestrato
                 {decisionData.map((item) => (
                   <div key={item.name} className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary/30 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                      <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
                       <span className={`text-sm font-medium ${
-                        item.name === "Emergency Override" ? "font-bold text-destructive flex items-center gap-1" : "text-foreground"
+                        item.name === "Emergency" ? "font-bold text-destructive flex items-center gap-1" : "text-foreground"
                       }`}>
-                        {item.name === "Emergency Override" && (
+                        {item.name === "Emergency" && (
                           <AlertTriangle className="h-4 w-4" />
                         )}
                         {item.name}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-shrink-0">
                       <span className={`text-lg font-bold ${
-                        item.name === "Emergency Override" ? "text-destructive" : "text-foreground"
+                        item.name === "Emergency" ? "text-destructive" : "text-foreground"
                       }`}>
                         {item.value}
                       </span>
