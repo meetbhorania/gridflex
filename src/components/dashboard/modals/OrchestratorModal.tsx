@@ -93,54 +93,63 @@ export const OrchestratorModal = ({ open, onOpenChange, agentData }: Orchestrato
               <PieChart className="h-5 w-5" />
               Decision Breakdown (Last 24h)
             </h3>
-            <div className="flex items-center gap-8">
-              <div className="h-64 flex-1">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RechartsPie>
-                    <Pie
-                      data={decisionData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {decisionData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: "hsl(var(--background))", 
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px"
-                      }}
-                    />
-                    <Legend />
-                  </RechartsPie>
-                </ResponsiveContainer>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="flex items-center justify-center">
+                <div className="h-72 w-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RechartsPie>
+                      <Pie
+                        data={decisionData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={false}
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="value"
+                        strokeWidth={2}
+                        stroke="hsl(var(--background))"
+                      >
+                        {decisionData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: "hsl(var(--background))", 
+                          border: "1px solid hsl(var(--border))",
+                          borderRadius: "8px"
+                        }}
+                        formatter={(value: number) => [`${value} decisions`, '']}
+                      />
+                    </RechartsPie>
+                  </ResponsiveContainer>
+                </div>
               </div>
-              <div className="space-y-3 flex-1">
+              <div className="space-y-3 flex flex-col justify-center">
                 {decisionData.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
+                  <div key={item.name} className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary/30 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="w-4 h-4 rounded" style={{ backgroundColor: item.color }} />
-                      <span className={`text-sm ${
-                        item.name === "Emergency Override" ? "font-bold text-red-600" : ""
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                      <span className={`text-sm font-medium ${
+                        item.name === "Emergency Override" ? "font-bold text-destructive flex items-center gap-1" : "text-foreground"
                       }`}>
                         {item.name === "Emergency Override" && (
-                          <AlertTriangle className="inline h-4 w-4 mr-1" />
+                          <AlertTriangle className="h-4 w-4" />
                         )}
                         {item.name}
                       </span>
                     </div>
-                    <span className={`text-sm font-bold ${
-                      item.name === "Emergency Override" ? "text-red-600" : ""
-                    }`}>
-                      {item.value} decisions
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-lg font-bold ${
+                        item.name === "Emergency Override" ? "text-destructive" : "text-foreground"
+                      }`}>
+                        {item.value}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        ({((item.value / decisionData.reduce((sum, d) => sum + d.value, 0)) * 100).toFixed(0)}%)
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
