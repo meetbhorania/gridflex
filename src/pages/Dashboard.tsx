@@ -157,7 +157,13 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Sidebar */}
-      <Sidebar isDemo={false} connectionState={connectionState} />
+      <Sidebar 
+        isDemo={false} 
+        connectionState={connectionState}
+        currentCarbon={backendData?.agents.grid.carbon_intensity}
+        currentPrice={backendData?.agents.grid.energy_price}
+        timeline={backendData?.optimization.timeline}
+      />
 
       {/* Main Content */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
