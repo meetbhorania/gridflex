@@ -31,9 +31,9 @@ export interface BackendDecision {
 
 export interface BackendCharts {
   cost_trend_7days: { day: string; savings: number }[];
-  carbon_by_hour: { hour: string; intensity: number }[];
+  carbon_by_hour: { hour: string; carbon: number }[];
   workload_distribution: { training: number; inference: number; processing: number };
-  energy_pattern_24h: { hour: string; renewable: number; grid: number }[];
+  energy_pattern_24h: { hour: number; usage: number }[];
 }
 
 export interface BackendResponse {

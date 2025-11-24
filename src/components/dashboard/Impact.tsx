@@ -11,9 +11,9 @@ interface ImpactProps {
   };
   chartData: {
     costTrend: { day: string; savings: number }[];
-    carbonByHour: { hour: string; intensity: number }[];
+    carbonByHour: { hour: string; carbon: number }[];
     workloadDistribution: { name: string; value: number; color: string }[];
-    energyPattern: { hour: string; renewable: number; grid: number }[];
+    energyPattern: { hour: number; usage: number }[];
   };
 }
 
@@ -90,9 +90,9 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Carbon Intensity by Hour (Today)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={chartData.carbonByHour} layout="vertical">
-              <XAxis type="number" stroke="#6B7280" fontSize={12} />
-              <YAxis type="category" dataKey="hour" stroke="#6B7280" fontSize={10} width={40} />
+            <BarChart data={chartData.carbonByHour.filter((_, i) => i % 3 === 0)} layout="vertical" margin={{ left: 10 }}>
+              <XAxis type="number" domain={[0, 300]} stroke="#6B7280" fontSize={12} />
+              <YAxis type="category" dataKey="hour" stroke="#6B7280" fontSize={10} width={50} />
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: 'white', 
@@ -100,11 +100,11 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
                   borderRadius: '8px'
                 }}
               />
-              <Bar dataKey="intensity" radius={[0, 4, 4, 0]}>
-                {chartData.carbonByHour.map((entry, index) => (
+              <Bar dataKey="carbon" radius={[0, 4, 4, 0]}>
+                {chartData.carbonByHour.filter((_, i) => i % 3 === 0).map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`} 
-                    fill={entry.intensity > 200 ? '#EF4444' : entry.intensity > 100 ? '#F59E0B' : '#10B981'} 
+                    fill={entry.carbon > 200 ? '#EF4444' : entry.carbon > 100 ? '#F59E0B' : '#10B981'} 
                   />
                 ))}
               </Bar>
@@ -150,15 +150,11 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Energy Usage Pattern (24h)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={chartData.energyPattern}>
+            <AreaChart data={chartData.energyPattern.filter((_, i) => i % 4 === 0)}>
               <defs>
-                <linearGradient id="renewableGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.5}/>
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.1}/>
-                </linearGradient>
-                <linearGradient id="gridGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6B7280" stopOpacity={0.5}/>
-                  <stop offset="95%" stopColor="#6B7280" stopOpacity={0.1}/>
+                <linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#2563EB" stopOpacity={0.4}/>
+                  <stop offset="95%" stopColor="#2563EB" stopOpacity={0.05}/>
                 </linearGradient>
               </defs>
               <XAxis dataKey="hour" stroke="#6B7280" fontSize={12} />
@@ -169,23 +165,14 @@ export const Impact = ({ impactData, chartData }: ImpactProps) => {
                   border: '1px solid #e5e7eb',
                   borderRadius: '8px'
                 }}
-              />
-              <Legend />
-              <Area 
-                type="monotone" 
-                dataKey="renewable" 
-                stackId="1"
-                stroke="#10B981" 
-                fill="url(#renewableGradient)" 
-                name="Renewable"
+                formatter={(value: number) => [`${value.toFixed(1)} kWh`, 'Usage']}
               />
               <Area 
                 type="monotone" 
-                dataKey="grid" 
-                stackId="1"
-                stroke="#6B7280" 
-                fill="url(#gridGradient)" 
-                name="Grid"
+                dataKey="usage" 
+                stroke="#2563EB" 
+                strokeWidth={2}
+                fill="url(#usageGradient)" 
               />
             </AreaChart>
           </ResponsiveContainer>

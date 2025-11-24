@@ -22,7 +22,7 @@ export const mapBackendToAgentData = (backend: BackendResponse) => {
       price: agents.grid.energy_price,
       forecast: agents.grid.carbon_intensity > 150 ? "rising" : agents.grid.carbon_intensity < 100 ? "improving" : "stable",
       status: "ACTIVE" as const,
-      carbon_trend: backend.charts.carbon_by_hour.slice(-12).map(d => d.intensity),
+      carbon_trend: backend.charts.carbon_by_hour.slice(-12).map(d => ({ hour: d.hour, value: d.carbon })),
     },
     orchestrator: {
       decisions_per_min: agents.orchestrator.decisions_per_min,
