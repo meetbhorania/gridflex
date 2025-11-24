@@ -6,8 +6,9 @@ import { AgentStatus } from "@/components/dashboard/AgentStatus";
 import { Optimization } from "@/components/dashboard/Optimization";
 import { Impact } from "@/components/dashboard/Impact";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { Zap, Github } from "lucide-react";
+import { Zap, Github, RefreshCw } from "lucide-react";
 import { getWorkloadAgentData, getGridAgentData, getOrchestratorData, generateNewDecision } from "@/services/mockData";
+import { generateDemo } from "@/services/api";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("agents");
@@ -24,6 +25,8 @@ const Dashboard = () => {
   const [newDecisions, setNewDecisions] = useState<any[]>([]);
   const [shiftedBlock, setShiftedBlock] = useState<number | null>(null);
   const [demoMetrics, setDemoMetrics] = useState<any>(null);
+  const [isLoadingDemo, setIsLoadingDemo] = useState(false);
+  const [apiError, setApiError] = useState(false);
 
   // Real-time updates every 3 seconds
   useEffect(() => {
@@ -48,8 +51,51 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const runDemo = () => {
+  const runDemo = async () => {
     setDemoState({ ...demoState, isRunning: true });
+    setIsLoadingDemo(true);
+    setApiError(false);
+    
+    const loadingToast = toast.loading("Generating demo...");
+
+    try {
+      const response = await generateDemo();
+      
+      if (response.success && response.data) {
+        toast.success("Demo data generated successfully!", { id: loadingToast });
+        
+        // Update dashboard with backend data
+        if (response.data.workload_data) {
+          setWorkloadData(response.data.workload_data);
+        }
+        if (response.data.grid_data) {
+          setGridData(response.data.grid_data);
+        }
+        if (response.data.orchestrator_data) {
+          setOrchestratorData(response.data.orchestrator_data);
+        }
+        if (response.data.decisions && response.data.decisions.length > 0) {
+          setNewDecisions(response.data.decisions);
+        }
+        if (response.data.impact_metrics) {
+          setDemoMetrics(response.data.impact_metrics);
+        }
+        
+        setIsLoadingDemo(false);
+        return;
+      } else {
+        throw new Error(response.message || "Failed to generate demo");
+      }
+    } catch (error) {
+      console.error("Demo generation failed:", error);
+      toast.error("Backend connection failed", { id: loadingToast });
+      setApiError(true);
+      setIsLoadingDemo(false);
+      setDemoState({ ...demoState, isRunning: false });
+      return;
+    }
+
+    // Fallback to original demo animation if needed
     toast.success("Demo Mode Activated");
 
     // Second 0-5: Initialization
@@ -184,9 +230,25 @@ const Dashboard = () => {
                     <TabsTrigger value="impact">Impact</TabsTrigger>
                   </TabsList>
                   
-                  <Button onClick={runDemo} disabled={demoState.isRunning} size="lg">
-                    {demoState.isRunning ? "Demo Running..." : "Run Demo"}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button onClick={runDemo} disabled={demoState.isRunning || isLoadingDemo} size="lg">
+                      {isLoadingDemo ? (
+                        <>
+                          <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                          Generating...
+                        </>
+                      ) : demoState.isRunning ? (
+                        "Demo Running..."
+                      ) : (
+                        "Run Demo"
+                      )}
+                    </Button>
+                    {apiError && (
+                      <Button onClick={runDemo} variant="outline" size="lg">
+                        Retry
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
