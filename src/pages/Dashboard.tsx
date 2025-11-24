@@ -45,10 +45,10 @@ const Dashboard = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         {/* Top Navigation */}
-        <nav className="bg-card border-b border-border shadow-sm sticky top-0 z-50">
-          <div className="px-8 py-4 flex items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center gap-2">
+        <nav className="bg-card border-b border-border shadow-sm sticky top-0 z-50 h-20">
+          <div className="h-full px-8 flex items-center justify-between gap-8">
+            {/* Logo - Fixed width */}
+            <div className="flex items-center gap-2 w-[400px] flex-shrink-0">
               <div className="bg-primary text-primary-foreground p-2 rounded-lg">
                 <Zap className="h-6 w-6" />
               </div>
@@ -58,11 +58,11 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Tabs */}
-            <div className="flex items-center gap-1 bg-secondary rounded-lg p-1">
+            {/* Tabs - Centered */}
+            <div className="flex items-center gap-1 bg-secondary rounded-lg p-1 flex-shrink-0">
               <button
                 onClick={() => setActiveTab("agent")}
-                className={`px-6 py-2 rounded-md font-medium transition-all ${
+                className={`px-6 py-2 rounded-md font-medium transition-all whitespace-nowrap ${
                   activeTab === "agent"
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -72,7 +72,7 @@ const Dashboard = () => {
               </button>
               <button
                 onClick={() => setActiveTab("optimization")}
-                className={`px-6 py-2 rounded-md font-medium transition-all ${
+                className={`px-6 py-2 rounded-md font-medium transition-all whitespace-nowrap ${
                   activeTab === "optimization"
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -82,7 +82,7 @@ const Dashboard = () => {
               </button>
               <button
                 onClick={() => setActiveTab("impact")}
-                className={`px-6 py-2 rounded-md font-medium transition-all ${
+                className={`px-6 py-2 rounded-md font-medium transition-all whitespace-nowrap ${
                   activeTab === "impact"
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -92,15 +92,17 @@ const Dashboard = () => {
               </button>
             </div>
 
-            {/* Demo Button */}
-            <Button 
-              onClick={runDemo} 
-              disabled={isDemo}
-              size="lg"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
-            >
-              {isDemo ? "Demo Running..." : "Run Demo"}
-            </Button>
+            {/* Demo Button - Fixed position */}
+            <div className="w-[200px] flex justify-end flex-shrink-0">
+              <Button 
+                onClick={runDemo} 
+                disabled={isDemo}
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold whitespace-nowrap"
+              >
+                {isDemo ? "Demo Running..." : "Run Demo"}
+              </Button>
+            </div>
           </div>
         </nav>
 
