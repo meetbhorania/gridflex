@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Clock, TrendingDown, MapPin, FileText, ArrowDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Line, LineChart } from "recharts";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AuditLogModal } from "./modals/AuditLogModal";
 
 interface OptimizationProps {
   optimizationData: {
@@ -22,6 +24,7 @@ interface OptimizationProps {
 }
 
 export const Optimization = ({ optimizationData }: OptimizationProps) => {
+  const [isAuditLogOpen, setIsAuditLogOpen] = useState(false);
   const currentHour = new Date().getHours();
 
   // Forecast sparkline data
@@ -83,11 +86,20 @@ export const Optimization = ({ optimizationData }: OptimizationProps) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-foreground">Real-Time Optimization View</h2>
-        <button className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-md hover:shadow-lg">
+        <button 
+          onClick={() => setIsAuditLogOpen(true)}
+          className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-md hover:shadow-lg"
+        >
           <FileText className="h-4 w-4" />
           View Full Audit Log
         </button>
       </div>
+
+      <AuditLogModal
+        open={isAuditLogOpen}
+        onOpenChange={setIsAuditLogOpen}
+        decisions={optimizationData.decisions}
+      />
 
       {/* Grid Forecast */}
       <Card className="p-6 bg-gradient-to-br from-green-500/5 to-emerald-500/5 border-green-500/20 rounded-xl shadow-sm">
