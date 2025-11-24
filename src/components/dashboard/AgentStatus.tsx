@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Brain, TrendingUp, Settings, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, ResponsiveContainer } from "recharts";
+import { WorkloadAgentModal } from "./modals/WorkloadAgentModal";
+import { GridMarketModal } from "./modals/GridMarketModal";
+import { OrchestratorModal } from "./modals/OrchestratorModal";
 
 interface AgentStatusProps {
   isDemo: boolean;
@@ -15,6 +19,10 @@ const generateTrendData = () => {
 };
 
 export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
+  const [workloadModalOpen, setWorkloadModalOpen] = useState(false);
+  const [gridModalOpen, setGridModalOpen] = useState(false);
+  const [orchestratorModalOpen, setOrchestratorModalOpen] = useState(false);
+
   const workloadData = generateTrendData();
   const carbonData = generateTrendData();
   const decisionData = Array.from({ length: 12 }, (_, i) => ({
@@ -25,6 +33,11 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-foreground">Agent Status</h2>
+      
+      {/* Modals */}
+      <WorkloadAgentModal open={workloadModalOpen} onOpenChange={setWorkloadModalOpen} />
+      <GridMarketModal open={gridModalOpen} onOpenChange={setGridModalOpen} />
+      <OrchestratorModal open={orchestratorModalOpen} onOpenChange={setOrchestratorModalOpen} />
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Workload Intelligence Agent */}
@@ -60,9 +73,12 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
+          <button 
+            onClick={() => setWorkloadModalOpen(true)}
+            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+          >
             View Details <ArrowUpRight className="h-3 w-3" />
-          </a>
+          </button>
         </Card>
 
         {/* Grid Market Agent */}
@@ -98,9 +114,12 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
+          <button 
+            onClick={() => setGridModalOpen(true)}
+            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+          >
             View Details <ArrowUpRight className="h-3 w-3" />
-          </a>
+          </button>
         </Card>
 
         {/* Orchestrator */}
@@ -136,9 +155,12 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
             </ResponsiveContainer>
           </div>
 
-          <a href="#" className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline">
+          <button 
+            onClick={() => setOrchestratorModalOpen(true)}
+            className="absolute bottom-5 right-6 text-sm flex items-center gap-1 hover:underline"
+          >
             View Details <ArrowUpRight className="h-3 w-3" />
-          </a>
+          </button>
         </Card>
       </div>
     </div>
