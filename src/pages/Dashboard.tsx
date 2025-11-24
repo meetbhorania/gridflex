@@ -266,11 +266,11 @@ const Dashboard = () => {
           {/* Footer */}
           <footer className="border-t bg-card mt-auto">
             <div className="container mx-auto px-6 py-4">
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-center text-sm text-muted-foreground relative">
+                <div className="flex flex-col gap-1 items-center text-center">
                   <p className="font-semibold text-foreground">Intelligent Compute-Energy Convergence Platform</p>
                   <p>Built for DEG Hackathon 2025 | London</p>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
                     <span>Created by</span>
                     <a 
                       href="https://www.linkedin.com/in/meetbhorania/" 
@@ -295,7 +295,7 @@ const Dashboard = () => {
                   href="https://github.com/MananSuthar07/GridFlex.git" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-foreground transition-colors"
+                  className="flex items-center gap-2 hover:text-foreground transition-colors absolute right-0"
                 >
                   <Github className="h-4 w-4" />
                   <span className="hidden sm:inline">GitHub</span>
