@@ -36,17 +36,23 @@ export const mapBackendToAgentData = (backend: BackendResponse) => {
 export const mapBackendToImpactData = (backend: BackendResponse) => {
   const { impact } = backend;
   
+  console.log('🔍 Backend impact data received:', impact);
+  
   if (!impact) {
     console.error('Missing impact data');
     throw new Error('Invalid impact data structure');
   }
   
-  return {
-    cost_saved: impact.total_cost_saved_gbp,
-    carbon_reduced: impact.total_carbon_reduced_tonnes,
-    uptime: impact.system_uptime_percent,
-    trees_equivalent: impact.trees_equivalent,
+  const mapped = {
+    cost_saved: impact.total_cost_saved_gbp || 0,
+    carbon_reduced: impact.total_carbon_reduced_tonnes || 0,
+    uptime: impact.system_uptime_percent || 0,
+    trees_equivalent: impact.trees_equivalent || 0,
   };
+  
+  console.log('✅ Mapped impact data:', mapped);
+  
+  return mapped;
 };
 
 export const mapBackendToOptimizationData = (backend: BackendResponse) => {
@@ -90,21 +96,27 @@ export const mapBackendToOptimizationData = (backend: BackendResponse) => {
 export const mapBackendToCharts = (backend: BackendResponse) => {
   const { charts } = backend;
   
+  console.log('🔍 Backend charts data received:', charts);
+  
   if (!charts) {
     console.error('Missing charts data');
     throw new Error('Invalid charts data structure');
   }
   
-  return {
-    costTrend: charts.cost_trend_7days,
-    carbonByHour: charts.carbon_by_hour,
+  const mapped = {
+    costTrend: charts.cost_trend_7days || [],
+    carbonByHour: charts.carbon_by_hour || [],
     workloadDistribution: [
-      { name: 'Training', value: charts.workload_distribution.training, color: '#2563EB' },
-      { name: 'Inference', value: charts.workload_distribution.inference, color: '#10B981' },
-      { name: 'Processing', value: charts.workload_distribution.processing, color: '#F59E0B' },
+      { name: 'Training', value: charts.workload_distribution?.training || 0, color: '#2563EB' },
+      { name: 'Inference', value: charts.workload_distribution?.inference || 0, color: '#10B981' },
+      { name: 'Processing', value: charts.workload_distribution?.processing || 0, color: '#F59E0B' },
     ],
-    energyPattern: charts.energy_pattern_24h,
+    energyPattern: charts.energy_pattern_24h || [],
   };
+  
+  console.log('✅ Mapped charts data:', mapped);
+  
+  return mapped;
 };
 
 // Helper functions
