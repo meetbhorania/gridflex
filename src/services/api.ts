@@ -1,14 +1,74 @@
 const API_BASE_URL = 'https://gridflex-backend-152882144214.europe-west2.run.app';
 
+export interface BackendAgent {
+  jobs_monitored: number;
+  deferrable: number;
+  efficiency: number;
+  carbon_intensity: number;
+  energy_price: number;
+  decisions_per_min: number;
+  response_time: number;
+  queue_size: number;
+}
+
+export interface BackendTimeline {
+  job_id: string;
+  job_type: string;
+  start_hour: number;
+  duration: number;
+  energy_kwh: number;
+  deferred: boolean;
+}
+
+export interface BackendDecision {
+  timestamp: string;
+  agent: string;
+  action: string;
+  status: string;
+  cost_savings_gbp?: number;
+  carbon_reduction_kg?: number;
+}
+
+export interface BackendCharts {
+  cost_trend_7days: { day: string; savings: number }[];
+  carbon_by_hour: { hour: string; intensity: number }[];
+  workload_distribution: { training: number; inference: number; processing: number };
+  energy_pattern_24h: { hour: string; renewable: number; grid: number }[];
+}
+
+export interface BackendResponse {
+  agents: {
+    workload: BackendAgent;
+    grid: BackendAgent;
+    orchestrator: BackendAgent;
+  };
+  optimization: {
+    timeline: BackendTimeline[];
+    recent_decisions: BackendDecision[];
+    daily_cost_comparison: {
+      without_gridflex: number;
+      with_gridflex: number;
+      savings_percent: number;
+    };
+    daily_carbon_comparison: {
+      without_gridflex_kg: number;
+      with_gridflex_kg: number;
+      reduction_percent: number;
+    };
+  };
+  impact: {
+    total_cost_saved_gbp: number;
+    total_carbon_reduced_tonnes: number;
+    system_uptime_percent: number;
+    trees_equivalent: number;
+  };
+  charts: BackendCharts;
+  timestamp: string;
+}
+
 export interface DemoResponse {
   success: boolean;
-  data: {
-    workload_data: any;
-    grid_data: any;
-    orchestrator_data: any;
-    decisions: any[];
-    impact_metrics: any;
-  };
+  data?: BackendResponse;
   message?: string;
 }
 

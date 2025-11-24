@@ -1,71 +1,23 @@
-import { useState, useEffect } from "react";
-import { TrendingUp, TrendingDown, CheckCircle2, Leaf } from "lucide-react";
+import { TrendingUp, CheckCircle2, Leaf } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
-import { getImpactMetrics } from "@/services/mockData";
 
 interface ImpactProps {
-  isDemo: boolean;
-  demoMetrics?: {
-    cost_saved?: number;
-    carbon_reduced?: number;
-    uptime?: number;
+  impactData: {
+    cost_saved: number;
+    carbon_reduced: number;
+    uptime: number;
+    trees_equivalent: number;
+  };
+  chartData: {
+    costTrend: { day: string; savings: number }[];
+    carbonByHour: { hour: string; intensity: number }[];
+    workloadDistribution: { name: string; value: number; color: string }[];
+    energyPattern: { hour: string; renewable: number; grid: number }[];
   };
 }
 
-const costData = Array.from({ length: 7 }, (_, i) => ({
-  day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],
-  savings: Math.floor(Math.random() * 2000) + 5000,
-}));
-
-const carbonData = Array.from({ length: 24 }, (_, i) => ({
-  hour: `${i}:00`,
-  intensity: Math.floor(Math.random() * 200) + 50,
-}));
-
-const workloadDistribution = [
-  { name: 'Training', value: 40, color: '#2563EB' },
-  { name: 'Inference', value: 30, color: '#10B981' },
-  { name: 'Batch', value: 20, color: '#F59E0B' },
-  { name: 'Real-time', value: 10, color: '#6B7280' },
-];
-
-const energyData = Array.from({ length: 24 }, (_, i) => ({
-  hour: `${i}:00`,
-  renewable: Math.floor(Math.random() * 40) + 20,
-  grid: Math.floor(Math.random() * 30) + 10,
-}));
-
-export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
-  const baseMetrics = getImpactMetrics(false);
-  const [costSaved, setCostSaved] = useState(baseMetrics.cost_saved);
-  const [carbonReduced, setCarbonReduced] = useState(baseMetrics.carbon_reduced);
-  const [uptime, setUptime] = useState(baseMetrics.uptime);
-
-  useEffect(() => {
-    if (demoMetrics?.cost_saved !== undefined) {
-      setCostSaved(demoMetrics.cost_saved);
-    }
-    if (demoMetrics?.carbon_reduced !== undefined) {
-      setCarbonReduced(demoMetrics.carbon_reduced);
-    }
-    if (demoMetrics?.uptime !== undefined) {
-      setUptime(demoMetrics.uptime);
-    }
-  }, [demoMetrics]);
-
-  useEffect(() => {
-    if (isDemo && !demoMetrics) {
-      const interval = setInterval(() => {
-        const metrics = getImpactMetrics(true);
-        setCostSaved(metrics.cost_saved);
-        setCarbonReduced(metrics.carbon_reduced);
-        setUptime(metrics.uptime);
-      }, 5000);
-
-      return () => clearInterval(interval);
-    }
-  }, [isDemo, demoMetrics]);
+export const Impact = ({ impactData, chartData }: ImpactProps) => {
 
   return (
     <div className="space-y-6">
@@ -73,30 +25,30 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
 
       {/* Hero Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20 hover:shadow-lg transition-all duration-500">
+        <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20 hover:shadow-lg transition-all duration-500 animate-scale-in">
           <div className="flex items-center gap-3 mb-2">
             <TrendingUp className="h-5 w-5 text-blue-500" />
             <h3 className="text-sm font-medium text-muted-foreground">Cost Saved</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">£{costSaved.toLocaleString()}</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">£{impactData.cost_saved.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground mt-1">Since deployment</p>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20 hover:shadow-lg transition-all duration-500">
+        <Card className="p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20 hover:shadow-lg transition-all duration-500 animate-scale-in">
           <div className="flex items-center gap-3 mb-2">
             <Leaf className="h-5 w-5 text-green-500" />
             <h3 className="text-sm font-medium text-muted-foreground">Carbon Reduced</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">{carbonReduced.toFixed(2)} MtCO2</p>
-          <p className="text-xs text-muted-foreground mt-1">Equivalent to 500k trees</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">{impactData.carbon_reduced.toFixed(2)} Tonnes CO2</p>
+          <p className="text-xs text-muted-foreground mt-1">Equal to {impactData.trees_equivalent.toLocaleString()} trees planted</p>
         </Card>
 
-        <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20 hover:shadow-lg transition-all duration-500">
+        <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20 hover:shadow-lg transition-all duration-500 animate-scale-in">
           <div className="flex items-center gap-3 mb-2">
             <CheckCircle2 className="h-5 w-5 text-purple-500" />
             <h3 className="text-sm font-medium text-muted-foreground">System Uptime</h3>
           </div>
-          <p className="text-3xl font-bold text-foreground transition-all duration-500">{uptime.toFixed(1)}%</p>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">{impactData.uptime.toFixed(1)}%</p>
           <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
         </Card>
       </div>
@@ -107,7 +59,7 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Cost Savings Trend (7 Days)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={costData}>
+            <AreaChart data={chartData.costTrend}>
               <defs>
                 <linearGradient id="costGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
@@ -138,7 +90,7 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Carbon Intensity by Hour (Today)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={carbonData} layout="vertical">
+            <BarChart data={chartData.carbonByHour} layout="vertical">
               <XAxis type="number" stroke="#6B7280" fontSize={12} />
               <YAxis type="category" dataKey="hour" stroke="#6B7280" fontSize={10} width={40} />
               <Tooltip 
@@ -149,10 +101,10 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
                 }}
               />
               <Bar dataKey="intensity" radius={[0, 4, 4, 0]}>
-                {carbonData.map((entry, index) => (
+                {chartData.carbonByHour.map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`} 
-                    fill={entry.intensity > 150 ? '#F59E0B' : entry.intensity > 100 ? '#10B981' : '#2563EB'} 
+                    fill={entry.intensity > 200 ? '#EF4444' : entry.intensity > 100 ? '#F59E0B' : '#10B981'} 
                   />
                 ))}
               </Bar>
@@ -166,7 +118,7 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
           <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
-                data={workloadDistribution}
+                data={chartData.workloadDistribution}
                 cx="50%"
                 cy="50%"
                 innerRadius={60}
@@ -174,7 +126,7 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
                 paddingAngle={5}
                 dataKey="value"
               >
-                {workloadDistribution.map((entry, index) => (
+                {chartData.workloadDistribution.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
@@ -198,7 +150,7 @@ export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
         <Card className="p-6">
           <h3 className="text-lg font-semibold mb-4">Energy Usage Pattern (24h)</h3>
           <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={energyData}>
+            <AreaChart data={chartData.energyPattern}>
               <defs>
                 <linearGradient id="renewableGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10B981" stopOpacity={0.5}/>
