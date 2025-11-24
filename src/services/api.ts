@@ -7,7 +7,7 @@ export interface BackendAgent {
   carbon_intensity: number;
   energy_price: number;
   decisions_per_min: number;
-  response_time: number;
+  response_time: string; // Backend returns formatted string like "2.8min"
   queue_size: number;
 }
 

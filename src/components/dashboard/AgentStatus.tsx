@@ -142,7 +142,7 @@ export const AgentStatus = ({ agentData, highlightState }: AgentStatusProps) => 
             </div>
             <div>
               <p className="text-xs opacity-90">Response</p>
-              <p className="text-2xl font-bold transition-all duration-300">{orchestrator.response_time.toFixed(1)}s</p>
+              <p className="text-2xl font-bold transition-all duration-300">{orchestrator.response_time}</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Queue</p>
