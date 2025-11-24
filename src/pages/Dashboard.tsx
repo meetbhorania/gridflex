@@ -19,35 +19,105 @@ const Dashboard = () => {
   const [demoMetrics, setDemoMetrics] = useState<any>({});
 
   const runDemo = async () => {
-    setIsDemo(true);
-    setDemoState({});
-    setNewDecisions([]);
-    setShiftedBlock(null);
-    setDemoMetrics({});
+  setIsDemo(true);
+  setDemoState({});
+  setNewDecisions([]);
+  setShiftedBlock(null);
+  setDemoMetrics({});
+  
+  toast("🚀 Demo Mode Activated", {
+    description: "Connecting to GridFlex backend...",
+  });
+  
+  try {
+    // Call your backend
+    const response = await fetch('http://localhost:8000/demo/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
     
-    // Second 0-5: Initialization
-    toast("🚀 Demo Mode Activated", {
-      description: "Simulating real-time GridFlex optimization",
+    if (!response.ok) {
+      throw new Error('Backend connection failed');
+    }
+    
+    const data = await response.json();
+    
+    toast("✅ Backend Connected", {
+      description: "Live optimization data loaded",
     });
-
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setDemoState({
-      workloadHighlight: true,
-      gridHighlight: true,
-      orchestratorHighlight: true,
-    });
-
-    // Second 5-15: New Workload Detected
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    // Animate through the updates
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Update Workload Agent
     setDemoState({
       workloadHighlight: true,
       workloadData: {
-        ...getWorkloadAgentData(false),
-        jobs_monitored: 252,
-        deferrable: 48,
+        jobs_monitored: data.agents.workload.jobs_monitored,
+        deferrable: data.agents.workload.deferrable,
+        efficiency: data.agents.workload.efficiency,
         trend: [85, 87, 89, 91, 92, 93, 94, 95, 96, 96, 97, 97]
       }
     });
+    
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Update Grid Agent
+    setDemoState(prev => ({
+      ...prev,
+      gridHighlight: true,
+      gridData: {
+        carbon_intensity: data.agents.grid.carbon_intensity,
+        energy_price: data.agents.grid.energy_price,
+        forecast: data.agents.grid.forecast,
+        trend: [95, 93, 90, 88, 85, 82, 80, 78, 75, 72, 70, 68]
+      }
+    }));
+    
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Update Orchestrator
+    setDemoState(prev => ({
+      ...prev,
+      orchestratorHighlight: true,
+      orchestratorData: {
+        decisions_per_min: data.agents.orchestrator.decisions_per_min,
+        response_time: data.agents.orchestrator.response_time,
+        queue_size: data.agents.orchestrator.queue_size
+      }
+    }));
+    
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Update metrics
+    setDemoMetrics({
+      cost_saved: data.impact.total_cost_saved_gbp,
+      carbon_reduced: data.impact.total_carbon_reduced_tonnes,
+      jobs_optimized: data.impact.total_jobs_optimized,
+      uptime: data.impact.system_uptime_percent
+    });
+    
+    // Add recent decisions
+    if (data.optimization?.recent_decisions) {
+      setNewDecisions(data.optimization.recent_decisions);
+    }
+    
+    toast("🎯 Optimization Complete", {
+      description: `£${data.impact.total_cost_saved_gbp.toLocaleString()} saved, ${data.impact.total_carbon_reduced_tonnes}t CO2 reduced`,
+    });
+    
+    setTimeout(() => setIsDemo(false), 2000);
+    
+  } catch (error) {
+    console.error('Demo error:', error);
+    toast("❌ Connection Error", {
+      description: "Could not connect to backend. Make sure server is running.",
+    });
+    setIsDemo(false);
+  }
+};
     
     const decision1: Decision = {
       id: Date.now(),
