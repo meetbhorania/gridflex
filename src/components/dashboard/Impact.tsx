@@ -1,10 +1,16 @@
-import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { useState, useEffect } from "react";
 import { TrendingUp, TrendingDown, CheckCircle2, Leaf } from "lucide-react";
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { Card } from "@/components/ui/card";
+import { BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { getImpactMetrics } from "@/services/mockData";
 
 interface ImpactProps {
   isDemo: boolean;
+  demoMetrics?: {
+    cost_saved?: number;
+    carbon_reduced?: number;
+    uptime?: number;
+  };
 }
 
 const costData = Array.from({ length: 7 }, (_, i) => ({
@@ -30,21 +36,36 @@ const energyData = Array.from({ length: 24 }, (_, i) => ({
   grid: Math.floor(Math.random() * 30) + 10,
 }));
 
-export const Impact = ({ isDemo }: ImpactProps) => {
-  const [costSaved, setCostSaved] = useState(45230);
-  const [carbonReduced, setCarbon] = useState(2.3);
-  const [uptime, setUptime] = useState(99.9);
+export const Impact = ({ isDemo, demoMetrics }: ImpactProps) => {
+  const baseMetrics = getImpactMetrics(false);
+  const [costSaved, setCostSaved] = useState(baseMetrics.cost_saved);
+  const [carbonReduced, setCarbonReduced] = useState(baseMetrics.carbon_reduced);
+  const [uptime, setUptime] = useState(baseMetrics.uptime);
 
   useEffect(() => {
-    if (!isDemo) return;
+    if (demoMetrics?.cost_saved !== undefined) {
+      setCostSaved(demoMetrics.cost_saved);
+    }
+    if (demoMetrics?.carbon_reduced !== undefined) {
+      setCarbonReduced(demoMetrics.carbon_reduced);
+    }
+    if (demoMetrics?.uptime !== undefined) {
+      setUptime(demoMetrics.uptime);
+    }
+  }, [demoMetrics]);
 
-    const interval = setInterval(() => {
-      setCostSaved((prev) => prev + Math.floor(Math.random() * 100));
-      setCarbon((prev) => parseFloat((prev + Math.random() * 0.1).toFixed(1)));
-    }, 2000);
+  useEffect(() => {
+    if (isDemo && !demoMetrics) {
+      const interval = setInterval(() => {
+        const metrics = getImpactMetrics(true);
+        setCostSaved(metrics.cost_saved);
+        setCarbonReduced(metrics.carbon_reduced);
+        setUptime(metrics.uptime);
+      }, 5000);
 
-    return () => clearInterval(interval);
-  }, [isDemo]);
+      return () => clearInterval(interval);
+    }
+  }, [isDemo, demoMetrics]);
 
   return (
     <div className="space-y-6">
@@ -52,52 +73,31 @@ export const Impact = ({ isDemo }: ImpactProps) => {
 
       {/* Hero Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-6 hover:shadow-card-hover transition-all">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Cost Saved</p>
-              <p className="text-4xl font-bold text-success">£{costSaved.toLocaleString()}</p>
-            </div>
-            <div className="p-3 bg-success-light rounded-lg">
-              <TrendingUp className="h-6 w-6 text-success" />
-            </div>
+        <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20 hover:shadow-lg transition-all duration-500">
+          <div className="flex items-center gap-3 mb-2">
+            <TrendingUp className="h-5 w-5 text-blue-500" />
+            <h3 className="text-sm font-medium text-muted-foreground">Cost Saved</h3>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <TrendingUp className="h-4 w-4 text-success" />
-            <span className="text-success font-medium">+15% vs last week</span>
-          </div>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">£{costSaved.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground mt-1">Since deployment</p>
         </Card>
 
-        <Card className="p-6 hover:shadow-card-hover transition-all">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Carbon Reduced</p>
-              <p className="text-4xl font-bold text-success">{carbonReduced} <span className="text-xl">MtCO2</span></p>
-            </div>
-            <div className="p-3 bg-success-light rounded-lg">
-              <Leaf className="h-6 w-6 text-success" />
-            </div>
+        <Card className="p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20 hover:shadow-lg transition-all duration-500">
+          <div className="flex items-center gap-3 mb-2">
+            <Leaf className="h-5 w-5 text-green-500" />
+            <h3 className="text-sm font-medium text-muted-foreground">Carbon Reduced</h3>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <TrendingDown className="h-4 w-4 text-success" />
-            <span className="text-success font-medium">Equal to 500 cars off road</span>
-          </div>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">{carbonReduced.toFixed(2)} MtCO2</p>
+          <p className="text-xs text-muted-foreground mt-1">Equivalent to 500k trees</p>
         </Card>
 
-        <Card className="p-6 hover:shadow-card-hover transition-all">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">System Uptime</p>
-              <p className="text-4xl font-bold text-primary">{uptime}%</p>
-            </div>
-            <div className="p-3 bg-info-light rounded-lg">
-              <CheckCircle2 className="h-6 w-6 text-primary" />
-            </div>
+        <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20 hover:shadow-lg transition-all duration-500">
+          <div className="flex items-center gap-3 mb-2">
+            <CheckCircle2 className="h-5 w-5 text-purple-500" />
+            <h3 className="text-sm font-medium text-muted-foreground">System Uptime</h3>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <CheckCircle2 className="h-4 w-4 text-primary" />
-            <span className="text-primary font-medium">Last 30 days</span>
-          </div>
+          <p className="text-3xl font-bold text-foreground transition-all duration-500">{uptime.toFixed(1)}%</p>
+          <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
         </Card>
       </div>
 

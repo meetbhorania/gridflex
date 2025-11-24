@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Brain, TrendingUp, Settings, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,29 +6,56 @@ import { LineChart, Line, AreaChart, Area, BarChart, Bar, ResponsiveContainer } 
 import { WorkloadAgentModal } from "./modals/WorkloadAgentModal";
 import { GridMarketModal } from "./modals/GridMarketModal";
 import { OrchestratorModal } from "./modals/OrchestratorModal";
+import { getWorkloadAgentData, getGridAgentData, getOrchestratorData } from "@/services/mockData";
 
 interface AgentStatusProps {
   isDemo: boolean;
+  demoState?: {
+    workloadHighlight?: boolean;
+    gridHighlight?: boolean;
+    orchestratorHighlight?: boolean;
+    workloadData?: any;
+    gridData?: any;
+    orchestratorData?: any;
+  };
 }
 
-const generateTrendData = () => {
-  return Array.from({ length: 12 }, (_, i) => ({
-    hour: i,
-    value: Math.floor(Math.random() * 40) + 60,
-  }));
-};
-
-export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
+export const AgentStatus = ({ isDemo, demoState }: AgentStatusProps) => {
   const [workloadModalOpen, setWorkloadModalOpen] = useState(false);
   const [gridModalOpen, setGridModalOpen] = useState(false);
   const [orchestratorModalOpen, setOrchestratorModalOpen] = useState(false);
 
-  const workloadData = generateTrendData();
-  const carbonData = generateTrendData();
-  const decisionData = Array.from({ length: 12 }, (_, i) => ({
-    hour: i,
-    value: Math.floor(Math.random() * 15) + 5,
-  }));
+  const [workloadAgent, setWorkloadAgent] = useState(getWorkloadAgentData(false));
+  const [gridAgent, setGridAgent] = useState(getGridAgentData(false));
+  const [orchestrator, setOrchestrator] = useState(getOrchestratorData(false));
+
+  useEffect(() => {
+    if (demoState?.workloadData) {
+      setWorkloadAgent(demoState.workloadData);
+    }
+    if (demoState?.gridData) {
+      setGridAgent(demoState.gridData);
+    }
+    if (demoState?.orchestratorData) {
+      setOrchestrator(demoState.orchestratorData);
+    }
+  }, [demoState]);
+
+  useEffect(() => {
+    if (isDemo) {
+      const interval = setInterval(() => {
+        setWorkloadAgent(getWorkloadAgentData(true));
+        setGridAgent(getGridAgentData(true));
+        setOrchestrator(getOrchestratorData(true));
+      }, 4000);
+
+      return () => clearInterval(interval);
+    }
+  }, [isDemo]);
+
+  const workloadData = workloadAgent.trend.map((value, i) => ({ hour: i, value }));
+  const carbonData = gridAgent.carbon_trend.map((value, i) => ({ hour: i, value }));
+  const decisionData = orchestrator.decision_volume.map((value, i) => ({ hour: i, value }));
 
   return (
     <div className="space-y-6">
@@ -41,7 +68,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Workload Intelligence Agent */}
-        <Card className="bg-gradient-blue text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+        <Card className={`bg-gradient-blue text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${demoState?.workloadHighlight ? 'ring-4 ring-blue-400 shadow-[0_0_30px_rgba(59,130,246,0.5)]' : ''}`}>
           <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Brain className="h-6 w-6" />
@@ -53,15 +80,15 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
           <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Jobs Monitored</p>
-              <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 50) + 230 : 247}</p>
+              <p className="text-2xl font-bold transition-all duration-300">{workloadAgent.jobs_monitored}</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Deferrable</p>
-              <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 15) + 40 : 45}</p>
+              <p className="text-2xl font-bold transition-all duration-300">{workloadAgent.deferrable}</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Efficiency</p>
-              <p className="text-2xl font-bold">94%</p>
+              <p className="text-2xl font-bold transition-all duration-300">{workloadAgent.efficiency}%</p>
             </div>
           </div>
 
@@ -82,7 +109,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
         </Card>
 
         {/* Grid Market Agent */}
-        <Card className="bg-gradient-green text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+        <Card className={`bg-gradient-green text-white hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${demoState?.gridHighlight ? 'ring-4 ring-green-400 shadow-[0_0_30px_rgba(34,197,94,0.5)]' : ''}`}>
           <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-6 w-6" />
@@ -94,15 +121,17 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
           <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Carbon</p>
-              <p className="text-2xl font-bold">95g CO2/kWh</p>
+              <p className="text-2xl font-bold transition-all duration-300">{gridAgent.carbon}g CO2/kWh</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Price</p>
-              <p className="text-2xl font-bold">£0.08/kWh</p>
+              <p className="text-2xl font-bold transition-all duration-300">£{gridAgent.price.toFixed(2)}/kWh</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Forecast</p>
-              <p className="text-2xl font-bold">↓ Better</p>
+              <p className="text-2xl font-bold transition-all duration-300">
+                {gridAgent.forecast === "improving" ? "↓ Better" : gridAgent.forecast === "stable" ? "→ Stable" : "↑ Higher"}
+              </p>
             </div>
           </div>
 
@@ -123,7 +152,7 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
         </Card>
 
         {/* Orchestrator */}
-        <Card className="bg-gradient-orange text-gray-900 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0">
+        <Card className={`bg-gradient-orange text-gray-900 hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1 h-[400px] relative p-0 ${demoState?.orchestratorHighlight ? 'ring-4 ring-orange-400 shadow-[0_0_30px_rgba(251,146,60,0.5)]' : ''}`}>
           <div className="absolute top-5 left-6 right-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Settings className="h-6 w-6" />
@@ -135,15 +164,15 @@ export const AgentStatus = ({ isDemo }: AgentStatusProps) => {
           <div className="absolute top-[60px] left-6 right-6 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs opacity-90">Decisions/min</p>
-              <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 5) + 10 : 12}</p>
+              <p className="text-2xl font-bold transition-all duration-300">{orchestrator.decisions_per_min}</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Response</p>
-              <p className="text-2xl font-bold">&lt;3min</p>
+              <p className="text-2xl font-bold transition-all duration-300">{orchestrator.response_time.toFixed(1)}min</p>
             </div>
             <div>
               <p className="text-xs opacity-90">Queue</p>
-              <p className="text-2xl font-bold">{isDemo ? Math.floor(Math.random() * 3) + 1 : 3}</p>
+              <p className="text-2xl font-bold transition-all duration-300">{orchestrator.queue}</p>
             </div>
           </div>
 

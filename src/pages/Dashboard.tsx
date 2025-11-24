@@ -1,40 +1,161 @@
 import { useState, useEffect } from "react";
-import { Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sidebar } from "@/components/dashboard/Sidebar";
 import { AgentStatus } from "@/components/dashboard/AgentStatus";
 import { Optimization } from "@/components/dashboard/Optimization";
 import { Impact } from "@/components/dashboard/Impact";
-import { Sidebar } from "@/components/dashboard/Sidebar";
+import { Button } from "@/components/ui/button";
+import { Zap, Play } from "lucide-react";
 import { toast } from "sonner";
+import { getWorkloadAgentData, getGridAgentData, getOrchestratorData, getImpactMetrics, type Decision } from "@/services/mockData";
 
 type Tab = "agent" | "optimization" | "impact";
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState<Tab>("agent");
   const [isDemo, setIsDemo] = useState(false);
+  const [demoState, setDemoState] = useState<any>({});
+  const [newDecisions, setNewDecisions] = useState<Decision[]>([]);
+  const [shiftedBlock, setShiftedBlock] = useState<number | null>(null);
+  const [demoMetrics, setDemoMetrics] = useState<any>({});
 
   const runDemo = async () => {
     setIsDemo(true);
-    toast.info("Demo started", { description: "Watch the agents optimize workloads in real-time" });
+    setDemoState({});
+    setNewDecisions([]);
+    setShiftedBlock(null);
+    setDemoMetrics({});
     
-    // Simulate demo sequence
-    setTimeout(() => {
-      toast.success("Workload deferred", { description: "Training job moved to low-carbon window" });
-    }, 3000);
+    // Second 0-5: Initialization
+    toast("🚀 Demo Mode Activated", {
+      description: "Simulating real-time GridFlex optimization",
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setDemoState({
+      workloadHighlight: true,
+      gridHighlight: true,
+      orchestratorHighlight: true,
+    });
+
+    // Second 5-15: New Workload Detected
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    setDemoState({
+      workloadHighlight: true,
+      workloadData: {
+        ...getWorkloadAgentData(false),
+        jobs_monitored: 252,
+        deferrable: 48,
+        trend: [85, 87, 89, 91, 92, 93, 94, 95, 96, 96, 97, 97]
+      }
+    });
     
-    setTimeout(() => {
-      toast.success("Cost optimized", { description: "£45 saved by shifting compute" });
-    }, 8000);
+    const decision1: Decision = {
+      id: Date.now(),
+      timestamp: new Date().toLocaleTimeString('en-GB'),
+      agent: "Workload Intelligence",
+      icon: "🧠",
+      decision: "New compute job detected (500 GPU hours)",
+      outcome: "Success",
+      impact: "Added to optimization queue"
+    };
+    setNewDecisions([decision1]);
+
+    // Second 15-25: Grid Analysis
+    await new Promise(resolve => setTimeout(resolve, 10000));
+    setDemoState({
+      gridHighlight: true,
+      gridData: {
+        ...getGridAgentData(false),
+        carbon: 78,
+        price: 0.06,
+        forecast: "improving",
+        carbon_trend: [120, 115, 110, 105, 100, 95, 90, 85, 82, 80, 78, 78]
+      }
+    });
+
+    const decision2: Decision = {
+      id: Date.now() + 1,
+      timestamp: new Date().toLocaleTimeString('en-GB'),
+      agent: "Grid Market Agent",
+      icon: "📊",
+      decision: "Grid conditions favorable - carbon dropping by 18%",
+      outcome: "Success",
+      impact: "Clean energy window identified"
+    };
+    setNewDecisions([decision2, decision1]);
+
+    // Second 25-35: Orchestrator Decision
+    await new Promise(resolve => setTimeout(resolve, 10000));
+    setActiveTab("optimization");
+    setDemoState({
+      orchestratorHighlight: true,
+      orchestratorData: {
+        ...getOrchestratorData(false),
+        decisions_per_min: 24,
+        response_time: 1.5,
+        decision_volume: [8, 10, 12, 15, 18, 22, 24, 24, 22, 20, 18, 16]
+      }
+    });
+    setShiftedBlock(1);
+
+    const decision3: Decision = {
+      id: Date.now() + 2,
+      timestamp: new Date().toLocaleTimeString('en-GB'),
+      agent: "Orchestrator",
+      icon: "⚙️",
+      decision: "Workload rescheduled to 03:00-08:00 (clean energy window)",
+      outcome: "Success",
+      impact: "£660 saved, 0.05 MtCO2 reduced"
+    };
+    setNewDecisions([decision3, decision2, decision1]);
+
+    toast("⚙️ Orchestrator Decision", {
+      description: "Workload optimally rescheduled to clean energy window",
+    });
+
+    // Second 35-45: Impact Update
+    await new Promise(resolve => setTimeout(resolve, 10000));
+    setActiveTab("impact");
+    setDemoState({
+      workloadHighlight: false,
+      gridHighlight: false,
+      orchestratorHighlight: false,
+    });
     
-    setTimeout(() => {
-      toast.success("Carbon reduced", { description: "180kg CO2 emissions avoided" });
-    }, 15000);
+    // Animate metrics smoothly
+    const baseMetrics = getImpactMetrics(false);
+    let currentCost = baseMetrics.cost_saved;
+    let currentCarbon = baseMetrics.carbon_reduced;
+    const targetCost = baseMetrics.cost_saved + 660;
+    const targetCarbon = baseMetrics.carbon_reduced + 0.05;
     
-    setTimeout(() => {
-      setActiveTab("impact");
-      toast.success("Demo complete", { description: "Check the Impact tab for results" });
-      setIsDemo(false);
-    }, 20000);
+    const animationSteps = 30;
+    const costIncrement = (targetCost - currentCost) / animationSteps;
+    const carbonIncrement = (targetCarbon - currentCarbon) / animationSteps;
+    
+    for (let i = 0; i < animationSteps; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      currentCost += costIncrement;
+      currentCarbon += carbonIncrement;
+      setDemoMetrics({
+        cost_saved: Math.round(currentCost),
+        carbon_reduced: parseFloat(currentCarbon.toFixed(2)),
+        uptime: 99.9
+      });
+    }
+
+    toast("✓ Optimization Complete", {
+      description: "£660 saved, 0.05 MtCO2 reduced",
+    });
+
+    // Reset after 3 seconds
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    setActiveTab("agent");
+    setIsDemo(false);
+    setDemoState({});
+    setNewDecisions([]);
+    setShiftedBlock(null);
+    setDemoMetrics({});
   };
 
   return (
@@ -109,9 +230,9 @@ const Dashboard = () => {
         {/* Page Content */}
         <main className="flex-1 p-8">
           <div className="animate-fade-in">
-            {activeTab === "agent" && <AgentStatus isDemo={isDemo} />}
-            {activeTab === "optimization" && <Optimization isDemo={isDemo} />}
-            {activeTab === "impact" && <Impact isDemo={isDemo} />}
+            {activeTab === "agent" && <AgentStatus isDemo={isDemo} demoState={demoState} />}
+            {activeTab === "optimization" && <Optimization isDemo={isDemo} newDecisions={newDecisions} shiftedBlock={shiftedBlock} />}
+            {activeTab === "impact" && <Impact isDemo={isDemo} demoMetrics={demoMetrics} />}
           </div>
         </main>
 
